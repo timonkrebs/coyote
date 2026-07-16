@@ -17,7 +17,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestVolatileReadLong()
+        public async Task TestVolatileReadLong()
         {
             this.Test(() =>
             {
@@ -27,7 +27,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestVolatileReadULong()
+        public async Task TestVolatileReadULong()
         {
             this.Test(() =>
             {
@@ -37,7 +37,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestVolatileWriteLong()
+        public async Task TestVolatileWriteLong()
         {
             this.Test(() =>
             {
@@ -48,7 +48,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestVolatileWriteULong()
+        public async Task TestVolatileWriteULong()
         {
             this.Test(() =>
             {
@@ -59,7 +59,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestVolatileAccessesAreSchedulingPoints()
+        public async Task TestVolatileAccessesAreSchedulingPoints()
         {
             // Each task reads and then writes the value without retrying, so an update is lost only
             // if the scheduler can interleave the two volatile accesses.
@@ -80,7 +80,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
 #if NET10_0_OR_GREATER
         [Fact(Timeout = 5000)]
-        public void TestMemoryBarriersAreNotSchedulingPoints()
+        public async Task TestMemoryBarriersAreNotSchedulingPoints()
         {
             // The barriers are invoked natively without a scheduling point and plain field accesses are
             // not scheduling points either, so the read and write of each task cannot be interleaved.

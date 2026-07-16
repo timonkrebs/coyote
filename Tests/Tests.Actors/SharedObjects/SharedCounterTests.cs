@@ -103,7 +103,7 @@ namespace Microsoft.Coyote.Actors.Tests.SharedObjects
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestProductionSharedCounter1()
+        public async Task TestProductionSharedCounter1()
         {
             var runtime = RuntimeFactory.Create();
             var counter = SharedCounter.Create(runtime, 0);
@@ -127,7 +127,7 @@ namespace Microsoft.Coyote.Actors.Tests.SharedObjects
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestProductionSharedCounter2()
+        public async Task TestProductionSharedCounter2()
         {
             var runtime = RuntimeFactory.Create();
             var counter = SharedCounter.Create(runtime, 0);

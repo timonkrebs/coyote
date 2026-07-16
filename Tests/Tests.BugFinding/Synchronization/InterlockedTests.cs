@@ -22,7 +22,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedReadLong()
+        public async Task TestInterlockedReadLong()
         {
             this.Test(() =>
             {
@@ -33,7 +33,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
 #if NET
         [Fact(Timeout = 5000)]
-        public void TestInterlockedReadULong()
+        public async Task TestInterlockedReadULong()
         {
             this.Test(() =>
             {
@@ -44,7 +44,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 #endif
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedAddInt()
+        public async Task TestInterlockedAddInt()
         {
             this.Test(() =>
             {
@@ -63,7 +63,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedAddLong()
+        public async Task TestInterlockedAddLong()
         {
             this.Test(() =>
             {
@@ -83,7 +83,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
 #if NET
         [Fact(Timeout = 5000)]
-        public void TestInterlockedAddUInt()
+        public async Task TestInterlockedAddUInt()
         {
             this.Test(() =>
             {
@@ -102,7 +102,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedAddULong()
+        public async Task TestInterlockedAddULong()
         {
             this.Test(() =>
             {
@@ -122,7 +122,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 #endif
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedIncrementInt()
+        public async Task TestInterlockedIncrementInt()
         {
             this.Test(() =>
             {
@@ -133,7 +133,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedIncrementLong()
+        public async Task TestInterlockedIncrementLong()
         {
             this.Test(() =>
             {
@@ -145,7 +145,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
 #if NET
         [Fact(Timeout = 5000)]
-        public void TestInterlockedIncrementUInt()
+        public async Task TestInterlockedIncrementUInt()
         {
             this.Test(() =>
             {
@@ -156,7 +156,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedIncrementULong()
+        public async Task TestInterlockedIncrementULong()
         {
             this.Test(() =>
             {
@@ -168,7 +168,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 #endif
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedDecrementInt()
+        public async Task TestInterlockedDecrementInt()
         {
             this.Test(() =>
             {
@@ -179,7 +179,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedDecrementLong()
+        public async Task TestInterlockedDecrementLong()
         {
             this.Test(() =>
             {
@@ -191,7 +191,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
 #if NET
         [Fact(Timeout = 5000)]
-        public void TestInterlockedDecrementUInt()
+        public async Task TestInterlockedDecrementUInt()
         {
             this.Test(() =>
             {
@@ -202,7 +202,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedDecrementULong()
+        public async Task TestInterlockedDecrementULong()
         {
             this.Test(() =>
             {
@@ -214,7 +214,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 #endif
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedExchangeInt()
+        public async Task TestInterlockedExchangeInt()
         {
             this.Test(() =>
             {
@@ -225,7 +225,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedExchangeLong()
+        public async Task TestInterlockedExchangeLong()
         {
             this.Test(() =>
             {
@@ -237,7 +237,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
 #if NET
         [Fact(Timeout = 5000)]
-        public void TestInterlockedExchangeUInt()
+        public async Task TestInterlockedExchangeUInt()
         {
             this.Test(() =>
             {
@@ -248,7 +248,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedExchangeULong()
+        public async Task TestInterlockedExchangeULong()
         {
             this.Test(() =>
             {
@@ -260,7 +260,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 #endif
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedExchangeFloat()
+        public async Task TestInterlockedExchangeFloat()
         {
             this.Test(() =>
             {
@@ -271,7 +271,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedExchangeDouble()
+        public async Task TestInterlockedExchangeDouble()
         {
             this.Test(() =>
             {
@@ -282,7 +282,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedExchangeObject()
+        public async Task TestInterlockedExchangeObject()
         {
             this.Test(() =>
             {
@@ -296,7 +296,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedExchangeBoxedObject()
+        public async Task TestInterlockedExchangeBoxedObject()
         {
             this.Test(() =>
             {
@@ -313,7 +313,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedCompareExchangeInt()
+        public async Task TestInterlockedCompareExchangeInt()
         {
             this.Test(() =>
             {
@@ -328,7 +328,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedCompareExchangeLong()
+        public async Task TestInterlockedCompareExchangeLong()
         {
             this.Test(() =>
             {
@@ -344,7 +344,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
 #if NET
         [Fact(Timeout = 5000)]
-        public void TestInterlockedCompareExchangeUInt()
+        public async Task TestInterlockedCompareExchangeUInt()
         {
             this.Test(() =>
             {
@@ -359,7 +359,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedCompareExchangeULong()
+        public async Task TestInterlockedCompareExchangeULong()
         {
             this.Test(() =>
             {
@@ -375,7 +375,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 #endif
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedCompareExchangeFloat()
+        public async Task TestInterlockedCompareExchangeFloat()
         {
             this.Test(() =>
             {
@@ -390,7 +390,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedCompareExchangeDouble()
+        public async Task TestInterlockedCompareExchangeDouble()
         {
             this.Test(() =>
             {
@@ -405,7 +405,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedCompareExchangeObject()
+        public async Task TestInterlockedCompareExchangeObject()
         {
             this.Test(() =>
             {
@@ -422,7 +422,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedCompareExchangeBoxedObject()
+        public async Task TestInterlockedCompareExchangeBoxedObject()
         {
             this.Test(() =>
             {
@@ -446,7 +446,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
 #if NET
         [Fact(Timeout = 5000)]
-        public void TestInterlockedAndInt()
+        public async Task TestInterlockedAndInt()
         {
             this.Test(() =>
             {
@@ -457,7 +457,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedAndLong()
+        public async Task TestInterlockedAndLong()
         {
             this.Test(() =>
             {
@@ -468,7 +468,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedAndUInt()
+        public async Task TestInterlockedAndUInt()
         {
             this.Test(() =>
             {
@@ -479,7 +479,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedAndULong()
+        public async Task TestInterlockedAndULong()
         {
             this.Test(() =>
             {
@@ -490,7 +490,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedOrInt()
+        public async Task TestInterlockedOrInt()
         {
             this.Test(() =>
             {
@@ -501,7 +501,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedOrLong()
+        public async Task TestInterlockedOrLong()
         {
             this.Test(() =>
             {
@@ -512,7 +512,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedOrUInt()
+        public async Task TestInterlockedOrUInt()
         {
             this.Test(() =>
             {
@@ -523,7 +523,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedOrULong()
+        public async Task TestInterlockedOrULong()
         {
             this.Test(() =>
             {
@@ -540,7 +540,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         [InlineData(nameof(SByte))]
         [InlineData(nameof(Int16))]
         [InlineData(nameof(UInt16))]
-        public void TestInterlockedSmallIntegerExchangeAndCompareExchange(string typeName)
+        public async Task TestInterlockedSmallIntegerExchangeAndCompareExchange(string typeName)
         {
             this.Test(() =>
             {
@@ -591,7 +591,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         [InlineData(nameof(SByte))]
         [InlineData(nameof(Int16))]
         [InlineData(nameof(UInt16))]
-        public void TestInterlockedSmallIntegerLostUpdateIsFound(string typeName)
+        public async Task TestInterlockedSmallIntegerLostUpdateIsFound(string typeName)
         {
             // Each task reads the value atomically and then writes the incremented value atomically
             // without retrying, so an update is lost only if the scheduler interleaves the two
@@ -638,7 +638,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedExplicitGenericExchangeAndCompareExchange()
+        public async Task TestInterlockedExplicitGenericExchangeAndCompareExchange()
         {
             var oldReference = new object();
             var newReference = new object();
@@ -712,7 +712,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedExplicitGenericWithUnsupportedValueType()
+        public async Task TestInterlockedExplicitGenericWithUnsupportedValueType()
         {
             var oldValue = new DateTime(2000, 1, 1);
             var newValue = new DateTime(2001, 1, 1);
@@ -738,7 +738,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterlockedExplicitGenericLostUpdateIsFound()
+        public async Task TestInterlockedExplicitGenericLostUpdateIsFound()
         {
             this.TestWithError(() =>
             {
@@ -775,7 +775,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestInterlockedConcurrentIncrementInt()
+        public async Task TestInterlockedConcurrentIncrementInt()
         {
             this.Test(() =>
             {

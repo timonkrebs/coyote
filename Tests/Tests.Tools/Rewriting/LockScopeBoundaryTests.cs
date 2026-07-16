@@ -6,6 +6,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Runtime.Loader;
+using System.Threading.Tasks;
 using Microsoft.Coyote.Logging;
 using Microsoft.Coyote.Runtime;
 using Mono.Cecil;
@@ -34,7 +35,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [InlineData(ScopeSignature.Ref, true)]
         [InlineData(ScopeSignature.Out, true)]
         [InlineData(ScopeSignature.RefReturn, true)]
-        public void TestScopeBaseOverrides(ScopeSignature signature, bool rewriteContract)
+        public async Task TestScopeBaseOverrides(ScopeSignature signature, bool rewriteContract)
         {
             foreach (bool explicitOverride in new[] { false, true })
             {
@@ -65,7 +66,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [Theory(Timeout = 10000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestNativeBaseWithoutOverrideRemainsSupported(bool hideBaseMethod)
+        public async Task TestNativeBaseWithoutOverrideRemainsSupported(bool hideBaseMethod)
         {
             string directory = CreateScratchDirectory();
             try
@@ -92,7 +93,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [InlineData(ScopeSignature.Value, true)]
         [InlineData(ScopeSignature.Ref, true)]
         [InlineData(ScopeSignature.Out, true)]
-        public void TestScopeParameterCalls(ScopeSignature signature, bool rewriteContract)
+        public async Task TestScopeParameterCalls(ScopeSignature signature, bool rewriteContract)
         {
             foreach (bool constructor in new[] { false, true })
             {
@@ -125,7 +126,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [InlineData(ScopeSignature.Out, true)]
         [InlineData(ScopeSignature.RefReturn, false)]
         [InlineData(ScopeSignature.RefReturn, true)]
-        public void TestScopeDelegateBindings(ScopeSignature signature, bool rewriteContract)
+        public async Task TestScopeDelegateBindings(ScopeSignature signature, bool rewriteContract)
         {
             foreach (bool virtualBinding in new[] { false, true })
             {
@@ -150,7 +151,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [Theory(Timeout = 10000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestScopeRefReturnCalls(bool rewriteContract)
+        public async Task TestScopeRefReturnCalls(bool rewriteContract)
         {
             string directory = CreateScratchDirectory();
             try
@@ -175,7 +176,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [InlineData(false, true)]
         [InlineData(true, false)]
         [InlineData(true, true)]
-        public void TestUnrewrittenProviderTypes(bool skippedProvider, bool delegateBinding)
+        public async Task TestUnrewrittenProviderTypes(bool skippedProvider, bool delegateBinding)
         {
             string directory = CreateScratchDirectory();
             try
@@ -212,7 +213,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [InlineData(Code.Ldfld, true)]
         [InlineData(Code.Ldflda, true)]
         [InlineData(Code.Stfld, true)]
-        public void TestScopeFieldAccess(Code access, bool rewriteContract)
+        public async Task TestScopeFieldAccess(Code access, bool rewriteContract)
         {
             string directory = CreateScratchDirectory();
             try

@@ -18,7 +18,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestRewritingNonGenericTaskWaitAsyncOverloads()
+        public async Task TestRewritingNonGenericTaskWaitAsyncOverloads()
         {
             this.Test(async () =>
             {
@@ -33,7 +33,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestRewritingGenericTaskWaitAsyncOverloads()
+        public async Task TestRewritingGenericTaskWaitAsyncOverloads()
         {
             this.Test(async () =>
             {
@@ -48,7 +48,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestRewritingTaskWaitAsyncTimeoutAndCancellation()
+        public async Task TestRewritingTaskWaitAsyncTimeoutAndCancellation()
         {
             this.Test(async () =>
             {
@@ -66,7 +66,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestRewritingTaskWaitAsyncPropagatesCompletionAndFaults()
+        public async Task TestRewritingTaskWaitAsyncPropagatesCompletionAndFaults()
         {
             this.Test(async () =>
             {
@@ -80,7 +80,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestRewritingTaskWaitAsyncPreservesFirstCompletionEvent()
+        public async Task TestRewritingTaskWaitAsyncPreservesFirstCompletionEvent()
         {
             this.Test(async () =>
             {

@@ -86,7 +86,7 @@ namespace Microsoft.Coyote.Actors.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestIgnoreRaisedEventHandledInStateMachine()
+        public async Task TestIgnoreRaisedEventHandledInStateMachine()
         {
             this.TestWithError(r =>
             {
@@ -121,7 +121,7 @@ namespace Microsoft.Coyote.Actors.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestIgnoreSentEventHandledInStateMachine()
+        public async Task TestIgnoreSentEventHandledInStateMachine()
         {
             this.TestWithError(r =>
             {

@@ -8,6 +8,7 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Threading;
+using System.Threading.Tasks;
 using Mono.Reflection;
 using Xunit;
 using Xunit.Abstractions;
@@ -35,7 +36,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestRewritingSmallIntegerAtomicOverloads()
+        public async Task TestRewritingSmallIntegerAtomicOverloads()
         {
             IReadOnlyList<MethodInfo> calls = GetAtomicCalls(nameof(InvokeSmallIntegerOverloads));
             Assert.Equal(8, calls.Count);
@@ -50,7 +51,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestRewritingExplicitGenericAtomicOverloads()
+        public async Task TestRewritingExplicitGenericAtomicOverloads()
         {
             IReadOnlyList<MethodInfo> calls = GetAtomicCalls(nameof(InvokeExplicitGenericOverloads));
             Assert.Equal(8, calls.Count);

@@ -30,7 +30,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [InlineData("throws")]
         [InlineData("empty")]
         [InlineData("null")]
-        public void TestInternalErrorFormattingPreservesOriginalException(string mode)
+        public async Task TestInternalErrorFormattingPreservesOriginalException(string mode)
         {
             Exception original = mode switch
             {
@@ -53,7 +53,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestIgnoredNativeDeadlockIsIncomplete()
+        public async Task TestIgnoredNativeDeadlockIsIncomplete()
         {
             using var release = new ManualResetEventSlim();
             using var completed = new ManualResetEventSlim();
@@ -86,7 +86,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 10000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestCallbackCancellationWithoutEngineCancellationIsIncomplete(bool isStartCallback)
+        public async Task TestCallbackCancellationWithoutEngineCancellationIsIncomplete(bool isStartCallback)
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingTimeout(10),
                 () => SchedulingPoint.Interleave());
@@ -117,7 +117,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestReplayMismatchAfterSchedulingIsNotComplete()
+        public async Task TestReplayMismatchAfterSchedulingIsNotComplete()
         {
             Action original = () =>
             {
@@ -156,7 +156,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestDynamicAssemblyJsonAndEmission()
+        public async Task TestDynamicAssemblyJsonAndEmission()
         {
             var name = new AssemblyName("DynamicReportFixture" + Guid.NewGuid().ToString("N"));
 #if NETFRAMEWORK
@@ -197,7 +197,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestDerivedReportAndConfigurationClone()
+        public async Task TestDerivedReportAndConfigurationClone()
         {
             var configuration = new DerivedConfiguration { Marker = "configuration" };
             configuration.WithTestingIterations(1);
@@ -216,7 +216,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 10000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestDerivedConfigurationAllReportApis(bool enableJson)
+        public async Task TestDerivedConfigurationAllReportApis(bool enableJson)
         {
             var configuration = new DerivedConfiguration { Marker = "configuration" };
             configuration.WithTelemetryEnabled(false).WithTestingIterations(1).WithJsonReportEnabled(enableJson);
@@ -246,7 +246,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [InlineData(false, true)]
         [InlineData(true, false)]
         [InlineData(true, true)]
-        public void TestReportApisWithPolymorphicConfiguration(bool enableJson, bool emitReports)
+        public async Task TestReportApisWithPolymorphicConfiguration(bool enableJson, bool emitReports)
         {
             var configuration = new DerivedConfiguration { Payload = new ConfigurationPayload() };
             configuration.WithTelemetryEnabled(false).WithTestingIterations(1).WithJsonReportEnabled(enableJson);
@@ -280,7 +280,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 10000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestReplayEarlyCompletionIsInternalError(bool takeSchedulingPoint)
+        public async Task TestReplayEarlyCompletionIsInternalError(bool takeSchedulingPoint)
         {
             using var recorded = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(1), () =>
             {
@@ -316,7 +316,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [InlineData(0)]
         [InlineData(1)]
         [InlineData(2)]
-        public void TestReplayCompletionValidationPreservesOtherOutcomes(int outcome)
+        public async Task TestReplayCompletionValidationPreservesOtherOutcomes(int outcome)
         {
             using var recorded = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(1), () =>
             {

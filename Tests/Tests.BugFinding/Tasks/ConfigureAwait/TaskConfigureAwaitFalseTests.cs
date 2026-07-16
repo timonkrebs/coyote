@@ -30,7 +30,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1030:Do not call ConfigureAwait(false) in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestAwaitSynchronousTask()
+        public async Task TestAwaitSynchronousTask()
         {
             this.Test(async () =>
             {
@@ -43,7 +43,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1030:Do not call ConfigureAwait(false) in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestAwaitSynchronousTaskFailure()
+        public async Task TestAwaitSynchronousTaskFailure()
         {
             this.TestWithError(async () =>
             {
@@ -58,7 +58,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1030:Do not call ConfigureAwait(false) in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestAwaitAsynchronousTask()
+        public async Task TestAwaitAsynchronousTask()
         {
             this.Test(async () =>
             {
@@ -71,7 +71,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1030:Do not call ConfigureAwait(false) in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestAwaitAsynchronousTaskFailure()
+        public async Task TestAwaitAsynchronousTaskFailure()
         {
             this.TestWithError(async () =>
             {
@@ -98,7 +98,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1030:Do not call ConfigureAwait(false) in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestAwaitNestedSynchronousTask()
+        public async Task TestAwaitNestedSynchronousTask()
         {
             this.Test(async () =>
             {
@@ -111,7 +111,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1030:Do not call ConfigureAwait(false) in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestAwaitNestedSynchronousTaskFailure()
+        public async Task TestAwaitNestedSynchronousTaskFailure()
         {
             this.TestWithError(async () =>
             {
@@ -126,7 +126,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1030:Do not call ConfigureAwait(false) in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestAwaitNestedAsynchronousTask()
+        public async Task TestAwaitNestedAsynchronousTask()
         {
             this.Test(async () =>
             {
@@ -139,7 +139,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1030:Do not call ConfigureAwait(false) in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestAwaitNestedAsynchronousTaskFailure()
+        public async Task TestAwaitNestedAsynchronousTaskFailure()
         {
             this.TestWithError(async () =>
             {
@@ -154,7 +154,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1030:Do not call ConfigureAwait(false) in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestAwaitSynchronousTaskWithResult()
+        public async Task TestAwaitSynchronousTaskWithResult()
         {
             this.Test(async () =>
             {
@@ -167,7 +167,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1030:Do not call ConfigureAwait(false) in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestAwaitSynchronousTaskWithResultFailure()
+        public async Task TestAwaitSynchronousTaskWithResultFailure()
         {
             this.TestWithError(async () =>
             {
@@ -182,7 +182,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1030:Do not call ConfigureAwait(false) in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestAwaitAsynchronousTaskWithResult()
+        public async Task TestAwaitAsynchronousTaskWithResult()
         {
             this.Test(async () =>
             {
@@ -195,7 +195,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1030:Do not call ConfigureAwait(false) in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestAwaitAsynchronousTaskWithResultFailure()
+        public async Task TestAwaitAsynchronousTaskWithResultFailure()
         {
             this.TestWithError(async () =>
             {
@@ -222,7 +222,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1030:Do not call ConfigureAwait(false) in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestAwaitNestedSynchronousTaskWithResult()
+        public async Task TestAwaitNestedSynchronousTaskWithResult()
         {
             this.Test(async () =>
             {
@@ -235,7 +235,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1030:Do not call ConfigureAwait(false) in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestAwaitNestedSynchronousTaskWithResultFailure()
+        public async Task TestAwaitNestedSynchronousTaskWithResultFailure()
         {
             this.TestWithError(async () =>
             {
@@ -250,7 +250,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1030:Do not call ConfigureAwait(false) in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestAwaitNestedAsynchronousTaskWithResult()
+        public async Task TestAwaitNestedAsynchronousTaskWithResult()
         {
             this.Test(async () =>
             {
@@ -263,7 +263,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1030:Do not call ConfigureAwait(false) in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestAwaitNestedAsynchronousTaskWithResultFailure()
+        public async Task TestAwaitNestedAsynchronousTaskWithResultFailure()
         {
             this.TestWithError(async () =>
             {

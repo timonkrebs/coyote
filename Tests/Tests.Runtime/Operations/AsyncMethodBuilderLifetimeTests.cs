@@ -382,7 +382,7 @@ namespace Microsoft.Coyote.Runtime.Tests
 
         [Theory(Timeout = 5000)]
         [MemberData(nameof(LifetimeCases))]
-        public void TestTaskIdentitySurvivesStateMachineCompletion(BuilderType builder, bool useUnsafeRegistration,
+        public async Task TestTaskIdentitySurvivesStateMachineCompletion(BuilderType builder, bool useUnsafeRegistration,
             bool startWithControlledAwait, CompletionMode completion, bool fuzzing)
         {
             this.RunSystematicTest(() =>
@@ -432,7 +432,7 @@ namespace Microsoft.Coyote.Runtime.Tests
 
         [Theory(Timeout = 5000)]
         [MemberData(nameof(BuilderCases))]
-        public void TestControlStatusIsCheckedAfterRegistration(BuilderType builder, bool useUnsafeRegistration)
+        public async Task TestControlStatusIsCheckedAfterRegistration(BuilderType builder, bool useUnsafeRegistration)
         {
             this.RunSystematicTest(() =>
             {
@@ -469,7 +469,7 @@ namespace Microsoft.Coyote.Runtime.Tests
 
         [Theory(Timeout = 5000)]
         [MemberData(nameof(BuilderCases))]
-        public void TestExceptionAndCancellationPreserveTaskIdentity(BuilderType builder, bool useUnsafeRegistration)
+        public async Task TestExceptionAndCancellationPreserveTaskIdentity(BuilderType builder, bool useUnsafeRegistration)
         {
             this.RunSystematicTest(() =>
             {
@@ -520,7 +520,7 @@ namespace Microsoft.Coyote.Runtime.Tests
 
         [Theory(Timeout = 5000)]
         [MemberData(nameof(BuilderCases))]
-        public void TestDefaultBuilderDoesNotRegisterTasks(BuilderType builder, bool useUnsafeRegistration)
+        public async Task TestDefaultBuilderDoesNotRegisterTasks(BuilderType builder, bool useUnsafeRegistration)
         {
             this.RunSystematicTest(() =>
             {
@@ -549,7 +549,7 @@ namespace Microsoft.Coyote.Runtime.Tests
 
         [Theory(Timeout = 5000)]
         [MemberData(nameof(BuilderCases))]
-        public void TestBuilderOutsideControlledContext(BuilderType builder, bool useUnsafeRegistration)
+        public async Task TestBuilderOutsideControlledContext(BuilderType builder, bool useUnsafeRegistration)
         {
             var registration = new AwaitRegistration();
             var stateMachine = new StateMachine

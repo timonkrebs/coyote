@@ -17,7 +17,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestExpectedAsyncCallStackSize()
+        public async Task TestExpectedAsyncCallStackSize()
         {
             this.Test(async () =>
             {

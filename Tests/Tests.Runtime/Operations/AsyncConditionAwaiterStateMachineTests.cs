@@ -19,7 +19,7 @@ namespace Microsoft.Coyote.Runtime.Tests
         [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestAsyncConditionPreservesDependencyControlStatus(bool isConditionControlled)
+        public async Task TestAsyncConditionPreservesDependencyControlStatus(bool isConditionControlled)
         {
             this.RunSystematicTest(() =>
             {

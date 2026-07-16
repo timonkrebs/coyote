@@ -78,7 +78,7 @@ namespace Microsoft.Coyote.Actors.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestSendInterleavingsAssertionFailure()
+        public async Task TestSendInterleavingsAssertionFailure()
         {
             this.TestWithError(r =>
             {

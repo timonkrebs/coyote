@@ -17,7 +17,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestExpectedIdInTaskWithAction()
+        public async Task TestExpectedIdInTaskWithAction()
         {
             this.TestWithError(async () =>
             {
@@ -40,7 +40,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestExpectedIdInTaskWithFunction()
+        public async Task TestExpectedIdInTaskWithFunction()
         {
             this.TestWithError(async () =>
             {
@@ -60,7 +60,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestExpectedIdInTaskWithAsynchronousFunction()
+        public async Task TestExpectedIdInTaskWithAsynchronousFunction()
         {
             this.TestWithError(async () =>
             {
@@ -83,7 +83,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestExpectedIdInTaskWithGenericAsynchronousFunction()
+        public async Task TestExpectedIdInTaskWithGenericAsynchronousFunction()
         {
             this.TestWithError(async () =>
             {

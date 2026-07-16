@@ -21,7 +21,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWhenEachWithTasksCompletedByAnotherOperation()
+        public async Task TestWhenEachWithTasksCompletedByAnotherOperation()
         {
             this.Test(async () =>
             {
@@ -53,7 +53,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWhenEachYieldsTasksInCompletionOrder()
+        public async Task TestWhenEachYieldsTasksInCompletionOrder()
         {
             this.Test(async () =>
             {
@@ -81,7 +81,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWhenEachPreservesCompletionOrderDuringEnumerableEnumeration()
+        public async Task TestWhenEachPreservesCompletionOrderDuringEnumerableEnumeration()
         {
             this.Test(async () =>
             {
@@ -108,7 +108,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         [InlineData(false, true)]
         [InlineData(true, false)]
         [InlineData(true, true)]
-        public void TestWhenEachYieldsBatchedCompletionsInOrder(bool isGeneric, bool runContinuationsAsynchronously)
+        public async Task TestWhenEachYieldsBatchedCompletionsInOrder(bool isGeneric, bool runContinuationsAsynchronously)
         {
             this.Test(async () =>
             {
@@ -141,7 +141,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestWhenEachCapturesBatchedCompletionsBetweenMoves(bool runContinuationsAsynchronously)
+        public async Task TestWhenEachCapturesBatchedCompletionsBetweenMoves(bool runContinuationsAsynchronously)
         {
             this.Test(async () =>
             {
@@ -170,7 +170,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWhenEachWithGenericTasksCompletedByOtherOperations()
+        public async Task TestWhenEachWithGenericTasksCompletedByOtherOperations()
         {
             this.Test(async () =>
             {
@@ -198,7 +198,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWhenEachWithEnumerableCompletedByOtherOperations()
+        public async Task TestWhenEachWithEnumerableCompletedByOtherOperations()
         {
             this.Test(async () =>
             {
@@ -226,7 +226,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWhenEachStopsEnumerationEarlyWithPendingTask()
+        public async Task TestWhenEachStopsEnumerationEarlyWithPendingTask()
         {
             this.Test(async () =>
             {
@@ -251,7 +251,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWhenEachCancelledByAnotherOperation()
+        public async Task TestWhenEachCancelledByAnotherOperation()
         {
             this.Test(async () =>
             {
@@ -284,7 +284,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestWhenEachDetectsUncontrolledTasksInEnumerable(bool isGeneric)
+        public async Task TestWhenEachDetectsUncontrolledTasksInEnumerable(bool isGeneric)
         {
             this.TestWithError(async () =>
             {
@@ -306,7 +306,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWhenEachResolvesPartiallyControlledEnumerable()
+        public async Task TestWhenEachResolvesPartiallyControlledEnumerable()
         {
             this.Test(async () =>
             {
@@ -325,7 +325,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWhenEachAcceptsCompletedUncontrolledEnumerable()
+        public async Task TestWhenEachAcceptsCompletedUncontrolledEnumerable()
         {
             this.Test(async () =>
             {
@@ -341,7 +341,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWhenEachDeadlock()
+        public async Task TestWhenEachDeadlock()
         {
             this.TestWithError(async () =>
             {

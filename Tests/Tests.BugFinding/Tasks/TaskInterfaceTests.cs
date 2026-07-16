@@ -31,7 +31,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestAsyncInterfaceMethodCall()
+        public async Task TestAsyncInterfaceMethodCall()
         {
             this.Test(async () =>
             {

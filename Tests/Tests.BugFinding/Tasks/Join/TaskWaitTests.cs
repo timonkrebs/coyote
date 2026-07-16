@@ -21,7 +21,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitParallelTaskBeforeWrite()
+        public async Task TestWaitParallelTaskBeforeWrite()
         {
             this.Test(() =>
             {
@@ -42,7 +42,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitParallelTaskAfterWrite()
+        public async Task TestWaitParallelTaskAfterWrite()
         {
             this.TestWithError(() =>
             {
@@ -71,7 +71,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitParallelTaskWithSynchronousInvocationAfterWrite()
+        public async Task TestWaitParallelTaskWithSynchronousInvocationAfterWrite()
         {
             this.TestWithError(() =>
             {
@@ -100,7 +100,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitParallelTaskWithAsynchronousInvocationAfterWrite()
+        public async Task TestWaitParallelTaskWithAsynchronousInvocationAfterWrite()
         {
             this.TestWithError(() =>
             {
@@ -123,7 +123,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitTaskWithTimeout()
+        public async Task TestWaitTaskWithTimeout()
         {
             // TODO: we do not yet support timeouts in testing, so we will improve this test later,
             // for now we just want to make sure it executes under binary rewriting.
@@ -149,7 +149,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitTaskWithCancellationToken()
+        public async Task TestWaitTaskWithCancellationToken()
         {
             // TODO: we do not yet support cancelation in testing, so we will improve this test later,
             // for now we just want to make sure it executes under binary rewriting.
@@ -176,7 +176,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitTaskWithTimeoutAndCancellationToken()
+        public async Task TestWaitTaskWithTimeoutAndCancellationToken()
         {
             // TODO: we do not yet support timeout and cancelation in testing, so we will improve this test later,
             // for now we just want to make sure it executes under binary rewriting.
@@ -210,7 +210,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         [InlineData(2, false)]
         [InlineData(2, true)]
 #endif
-        public void TestWaitTaskObservesCancellation(int overload, bool isAlreadyCanceled)
+        public async Task TestWaitTaskObservesCancellation(int overload, bool isAlreadyCanceled)
         {
             this.Test(() =>
             {
@@ -264,7 +264,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 #if NET7_0_OR_GREATER
         [InlineData(2)]
 #endif
-        public void TestWaitCompletedTaskWithCanceledWaitToken(int overload)
+        public async Task TestWaitCompletedTaskWithCanceledWaitToken(int overload)
         {
             this.Test(() =>
             {
@@ -281,7 +281,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 #if NET7_0_OR_GREATER
         [InlineData(2)]
 #endif
-        public void TestWaitTaskWithNeverCanceledWaitTokenDeadlock(int overload)
+        public async Task TestWaitTaskWithNeverCanceledWaitTokenDeadlock(int overload)
         {
             this.TestWithError(() =>
             {
@@ -313,7 +313,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitTaskWithException()
+        public async Task TestWaitTaskWithException()
         {
             this.TestWithError(() =>
             {
@@ -348,7 +348,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitAsyncTaskWithException()
+        public async Task TestWaitAsyncTaskWithException()
         {
             this.TestWithError(() =>
             {

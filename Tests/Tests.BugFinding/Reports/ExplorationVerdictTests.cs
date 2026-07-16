@@ -22,7 +22,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestZeroIterationsVerdict()
+        public async Task TestZeroIterationsVerdict()
         {
             var report = this.RunSystematicTest(() => { },
                 configuration: this.GetConfiguration().WithTestingIterations(0));
@@ -33,7 +33,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestCanceledBeforeExecutionVerdict()
+        public async Task TestCanceledBeforeExecutionVerdict()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingTimeout(30), () => { });
             engine.Stop();
@@ -47,7 +47,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestTimeoutBeforeExecutionVerdict()
+        public async Task TestTimeoutBeforeExecutionVerdict()
         {
             using var callbackCompleted = new ManualResetEventSlim();
             using var releaseCallback = new ManualResetEventSlim();
@@ -82,7 +82,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestTimeBudgetAfterExecutionVerdict()
+        public async Task TestTimeBudgetAfterExecutionVerdict()
         {
             using var callbackCompleted = new ManualResetEventSlim();
             using var releaseCallback = new ManualResetEventSlim();
@@ -123,7 +123,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 5000)]
         [InlineData(true)]
         [InlineData(false)]
-        public void TestInterruptedVerdictSurvivesCloneAndMerge(bool isTimedOut)
+        public async Task TestInterruptedVerdictSurvivesCloneAndMerge(bool isTimedOut)
         {
             var configuration = this.GetConfiguration();
             var interruptedReport = new TestReport(configuration);
@@ -156,7 +156,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterruptedVerdictPreservesBugAndErrorPriority()
+        public async Task TestInterruptedVerdictPreservesBugAndErrorPriority()
         {
             var report = new TestReport(this.GetConfiguration())
             {
@@ -170,7 +170,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestCanceledAfterExecutionVerdict()
+        public async Task TestCanceledAfterExecutionVerdict()
         {
             using var callbackCompleted = new ManualResetEventSlim();
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingTimeout(30),
@@ -233,7 +233,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [InlineData(IncompleteExplorationReason.TruncatedExecutionPaths)]
         [InlineData(IncompleteExplorationReason.ExceededUnfairStepsBound)]
         [InlineData(IncompleteExplorationReason.NoSchedulingDecisions)]
-        public void TestTimeBudgetPreservesIncompleteReasons(IncompleteExplorationReason reason)
+        public async Task TestTimeBudgetPreservesIncompleteReasons(IncompleteExplorationReason reason)
         {
             var report = new TestReport(this.GetConfiguration().WithTestingTimeout(1).WithStrictBoundCheckingEnabled())
             {
@@ -265,7 +265,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestCompleteExplorationVerdict()
+        public async Task TestCompleteExplorationVerdict()
         {
             var report = this.RunSystematicTest(async () =>
             {
@@ -285,7 +285,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledInvocationVerdict()
+        public async Task TestUncontrolledInvocationVerdict()
         {
             var report = this.RunSystematicTest(() =>
             {
@@ -304,7 +304,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestTruncatedExecutionPathsVerdict()
+        public async Task TestTruncatedExecutionPathsVerdict()
         {
             var report = this.RunSystematicTest(async () =>
             {
@@ -327,7 +327,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestExceededUnfairStepsBoundIsWarningByDefault()
+        public async Task TestExceededUnfairStepsBoundIsWarningByDefault()
         {
             var report = this.RunSystematicTest(async () =>
             {
@@ -349,7 +349,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestExceededUnfairStepsBoundIsReasonWithStrictBoundChecking()
+        public async Task TestExceededUnfairStepsBoundIsReasonWithStrictBoundChecking()
         {
             var report = this.RunSystematicTest(async () =>
             {
@@ -372,7 +372,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestNoSchedulingDecisionsVerdict()
+        public async Task TestNoSchedulingDecisionsVerdict()
         {
             var report = this.RunSystematicTest(() => { },
                 configuration: this.GetConfiguration().WithTestingIterations(3));
@@ -383,7 +383,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestChoiceOnlyVerdictSurvivesCloneAndMerge()
+        public async Task TestChoiceOnlyVerdictSurvivesCloneAndMerge()
         {
             var configuration = this.GetConfiguration().WithTestingIterations(1);
             var choiceOnly = this.RunSystematicTest(() => Microsoft.Coyote.Random.Generator.Create().NextBoolean(),
@@ -402,7 +402,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 5000)]
         [InlineData(false, ExplorationStatus.Incomplete)]
         [InlineData(true, ExplorationStatus.Complete)]
-        public void TestFuzzingVerdictRequiresSchedulingDecision(bool schedule, ExplorationStatus expectedStatus)
+        public async Task TestFuzzingVerdictRequiresSchedulingDecision(bool schedule, ExplorationStatus expectedStatus)
         {
             var report = this.RunSystematicTest(() =>
             {
@@ -420,7 +420,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestBugFoundVerdict()
+        public async Task TestBugFoundVerdict()
         {
             var report = this.RunSystematicTest(() =>
             {
@@ -439,7 +439,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestUnknownRewriteStateDoesNotMakeMergedReportIncomplete(bool isUnknownSource)
+        public async Task TestUnknownRewriteStateDoesNotMakeMergedReportIncomplete(bool isUnknownSource)
         {
             var configuration = this.GetConfiguration().WithTestingIterations(1);
             using var engine = TestingEngine.Create(configuration, () => SchedulingPoint.Interleave());
@@ -456,7 +456,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestDelegateUsesActualEntryAssembly()
+        public async Task TestDelegateUsesActualEntryAssembly()
         {
             var configuredAssembly = typeof(ExplorationVerdictTests).Assembly;
             Assert.True(RewritingEngine.IsAssemblyRewritten(configuredAssembly));

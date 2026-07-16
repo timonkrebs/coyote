@@ -9,6 +9,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Coyote.Rewriting;
 using Microsoft.Coyote.Runtime;
 using Microsoft.Coyote.SystematicTesting;
@@ -34,7 +35,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [InlineData("throw-init", true, "InvalidOperationException")]
         [InlineData("throw-file-not-found", false, "FileNotFoundException")]
         [InlineData("throw-file-not-found", true, "FileNotFoundException")]
-        public void TestInternalInitializationFailureEmitsJson(string mode, bool enableXml, string exceptionType)
+        public async Task TestInternalInitializationFailureEmitsJson(string mode, bool enableXml, string exceptionType)
         {
             this.RunCli(mode, 1, 0, (exitCode, output, report) =>
             {
@@ -54,7 +55,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [InlineData("empty-formatting", true, "EmptyDiagnosticException")]
         [InlineData("null-formatting", false, "NullDiagnosticException")]
         [InlineData("null-formatting", true, "NullDiagnosticException")]
-        public void TestUnformattableInitializationFailureEmitsJson(string mode, bool enableXml, string exceptionType)
+        public async Task TestUnformattableInitializationFailureEmitsJson(string mode, bool enableXml, string exceptionType)
         {
             this.RunCli(mode, 1, 0, (exitCode, output, report) =>
             {
@@ -71,7 +72,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [Theory(Timeout = 20000)]
         [InlineData("boolean-choice")]
         [InlineData("integer-choice")]
-        public void TestChoiceOnlyCliIsIncompleteInStrictMode(string mode)
+        public async Task TestChoiceOnlyCliIsIncompleteInStrictMode(string mode)
         {
             this.RunCli(mode, 1, 0, (exitCode, output, report) =>
             {
@@ -83,7 +84,7 @@ namespace Microsoft.Coyote.Tools.Tests
         }
 
         [Fact(Timeout = 20000)]
-        public void TestCliJsonReportRecordsGeneratedInitialSeed()
+        public async Task TestCliJsonReportRecordsGeneratedInitialSeed()
         {
             this.RunCli(string.Empty, 3, 0, (exitCode, output, report) =>
             {
@@ -99,7 +100,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [Theory(Timeout = 20000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestZeroExecutionCliIsIncomplete(bool initializePastTimeout)
+        public async Task TestZeroExecutionCliIsIncomplete(bool initializePastTimeout)
         {
             this.RunCli(initializePastTimeout ? "slow-init" : string.Empty,
                 initializePastTimeout ? 1 : 0, initializePastTimeout ? 1 : 0, (exitCode, output, report) =>
@@ -124,7 +125,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [Theory(Timeout = 20000)]
         [InlineData(false, 0, "Complete")]
         [InlineData(true, 4, "Incomplete")]
-        public void TestSingleStrategyTimeoutEmitsJsonAfterCompletedPath(bool omitSchedulingDecision,
+        public async Task TestSingleStrategyTimeoutEmitsJsonAfterCompletedPath(bool omitSchedulingDecision,
             int expectedExitCode, string expectedVerdict)
         {
             this.RunCli(omitSchedulingDecision ? "timeout-after-path-without-decisions" : "timeout-after-path",
@@ -218,10 +219,10 @@ namespace Microsoft.Coyote.Tools.Tests
             using var core = AssemblyDefinition.ReadAssembly(Path.Combine(cliDirectory, coreAssemblyName));
             var scheduler = core.MainModule.GetType("Microsoft.Coyote.Runtime.OperationScheduler");
             var initialize = scheduler.Methods.Single(method => method.Name == "InitializeNextIteration");
-            var checkpoint = Assert.Single(initialize.Body.Instructions.Where(instruction =>
+            var checkpoint = Assert.Single(initialize.Body.Instructions, instruction =>
                 instruction.Operand is MethodReference method &&
                 ((method.DeclaringType.Name == "LinkedList`1" && method.Name == "RemoveFirst") ||
-                 (method.DeclaringType.Name == "LinkedListNode`1" && method.Name == "get_Next"))));
+                 (method.DeclaringType.Name == "LinkedListNode`1" && method.Name == "get_Next")));
 
             // The cursor checkpoint is valid only when rotation leaves the strategy list intact.
             if (checkpoint.Operand is MethodReference { Name: "get_Next" })
