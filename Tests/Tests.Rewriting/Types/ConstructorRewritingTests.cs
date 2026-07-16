@@ -20,7 +20,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestRewritingGenericClassConstructor()
+        public async Task TestRewritingGenericClassConstructor()
         {
             var box = new Box<TaskAwaiter>(Task.CompletedTask.GetAwaiter());
             Assert.NotNull(box);
@@ -30,7 +30,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestRewritingGenericStructConstructor()
+        public async Task TestRewritingGenericStructConstructor()
         {
             var value = CreateValue(Task.CompletedTask.GetAwaiter());
             Assert.True(value.Value.IsCompleted);
@@ -39,7 +39,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestRewritingGenericDelegateConstructor()
+        public async Task TestRewritingGenericDelegateConstructor()
         {
             Func<TaskAwaiter> getAwaiter = GetAwaiter;
             var awaiter = getAwaiter();
@@ -48,7 +48,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestRewritingConstructorToStaticFactory()
+        public async Task TestRewritingConstructorToStaticFactory()
         {
             using var semaphore = new SemaphoreSlim(1, 2);
             Assert.Equal(1, semaphore.CurrentCount);

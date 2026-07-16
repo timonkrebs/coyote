@@ -25,7 +25,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestJsonReportRecordsReplaySeed()
+        public async Task TestJsonReportRecordsReplaySeed()
         {
             using var recorded = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(1).WithRandomGeneratorSeed(20), () =>
             {
@@ -58,7 +58,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [InlineData(true, 3)]
         [InlineData(true, 5)]
         [InlineData(false, 3)]
-        public void TestJsonReportRecordsPortfolio(bool isFair, int iterations)
+        public async Task TestJsonReportRecordsPortfolio(bool isFair, int iterations)
         {
             var configuration = this.GetConfiguration().WithPortfolioMode(isFair).WithTestingIterations((uint)iterations);
             using var engine = TestingEngine.Create(configuration, () => SchedulingPoint.Interleave());
@@ -71,7 +71,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 5000)]
         [InlineData(0)]
         [InlineData(7)]
-        public void TestJsonReportRecordsSingleStrategyBound(int bound)
+        public async Task TestJsonReportRecordsSingleStrategyBound(int bound)
         {
             var configuration = this.GetConfiguration().WithPrioritizationStrategy(false, (uint)bound);
             using var engine = TestingEngine.Create(configuration, () => SchedulingPoint.Interleave());
@@ -86,7 +86,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestJsonReportRecordsInitialStrategyWithFuzzing(bool startWithFuzzing)
+        public async Task TestJsonReportRecordsInitialStrategyWithFuzzing(bool startWithFuzzing)
         {
             var configuration = this.GetConfiguration().WithTestingIterations(2)
                 .WithSystematicFuzzingEnabled(startWithFuzzing).WithSystematicFuzzingFallbackEnabled();
@@ -109,7 +109,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestJsonReportRecordsInitialSingleStrategyAfterFallback()
+        public async Task TestJsonReportRecordsInitialSingleStrategyAfterFallback()
         {
             var configuration = this.GetConfiguration().WithTestingIterations(2)
                 .WithDelayBoundingStrategy(false, 7).WithSystematicFuzzingFallbackEnabled();
@@ -123,7 +123,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestTextReportUsesSnapshotConfiguration()
+        public async Task TestTextReportUsesSnapshotConfiguration()
         {
             var configuration = this.GetConfiguration().WithTestingIterations(1).WithMaxSchedulingSteps(2);
             using var engine = TestingEngine.Create(configuration, () =>
@@ -144,7 +144,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestJsonReportRecordsInitialSeed(bool specifySeed)
+        public async Task TestJsonReportRecordsInitialSeed(bool specifySeed)
         {
             var configuration = this.GetConfiguration().WithTestingIterations(3);
             if (specifySeed)
@@ -165,7 +165,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestJsonReportForZeroIterations()
+        public async Task TestJsonReportForZeroIterations()
         {
             using var logger = new TestOutputLogger(this.TestOutput);
             using var engine = RunEngine(() => { },
@@ -180,7 +180,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestJsonReportForTimeBudgetWarning()
+        public async Task TestJsonReportForTimeBudgetWarning()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingTimeout(1)
                 .WithStrictExplorationEnabled(), () => { });
@@ -196,7 +196,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestJsonReportForCompleteExploration()
+        public async Task TestJsonReportForCompleteExploration()
         {
             using var logger = new TestOutputLogger(this.TestOutput);
             using var engine = RunEngine(
@@ -226,7 +226,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestJsonReportForIncompleteExploration()
+        public async Task TestJsonReportForIncompleteExploration()
         {
             using var logger = new TestOutputLogger(this.TestOutput);
             using var engine = RunEngine(
@@ -254,7 +254,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestJsonReportIsEmittedWithArtifacts()
+        public async Task TestJsonReportIsEmittedWithArtifacts()
         {
             using var logger = new TestOutputLogger(this.TestOutput);
             using var engine = RunEngine(

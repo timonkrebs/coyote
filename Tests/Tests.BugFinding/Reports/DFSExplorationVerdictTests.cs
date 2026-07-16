@@ -24,7 +24,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 10000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestDFSExhaustionVerdict(bool isStrict)
+        public async Task TestDFSExhaustionVerdict(bool isStrict)
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithDFSStrategy()
                 .WithTestingIterations(100).WithStrictExplorationEnabled(isStrict),
@@ -44,7 +44,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestDFSIterationBudgetDoesNotRecordExhaustion()
+        public async Task TestDFSIterationBudgetDoesNotRecordExhaustion()
         {
             using var exhaustive = TestingEngine.Create(this.GetConfiguration().WithDFSStrategy()
                 .WithTestingIterations(100), () => SchedulingPoint.Interleave());
@@ -61,7 +61,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestDFSExhaustionBeforeTimeout()
+        public async Task TestDFSExhaustionBeforeTimeout()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithDFSStrategy()
                 .WithTestingTimeout(30), () => SchedulingPoint.Interleave());
@@ -75,7 +75,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestMergeDoesNotHideUnobservedExhaustion(bool reverse)
+        public async Task TestMergeDoesNotHideUnobservedExhaustion(bool reverse)
         {
             var exhausted = this.CreateReport(3, true);
             var unfinished = this.CreateReport(1, false);
@@ -90,7 +90,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestMergeEmptyReportsAreNeutral(bool reverse)
+        public async Task TestMergeEmptyReportsAreNeutral(bool reverse)
         {
             var exhausted = this.CreateReport(3, true);
             var empty = this.CreateReport(0, false);
@@ -111,7 +111,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [InlineData(1, 2, 0)]
         [InlineData(2, 0, 1)]
         [InlineData(2, 1, 0)]
-        public void TestMergeGroupingPreservesUnfinishedContributor(int first, int second, int third)
+        public async Task TestMergeGroupingPreservesUnfinishedContributor(int first, int second, int third)
         {
             var reports = new[] { this.CreateReport(3, true), this.CreateReport(2, true), this.CreateReport(1, false) };
             var left = this.CreateReport(0, false);
@@ -131,7 +131,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestMergeCompletedIterationBudgetNeedsNoExhaustionEvidence()
+        public async Task TestMergeCompletedIterationBudgetNeedsNoExhaustionEvidence()
         {
             var destination = this.CreateReport(3, true);
             Assert.True(destination.Merge(this.CreateReport(100, false)));
@@ -141,7 +141,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestMergeDFSWithSilentlyInterruptedExploration()
+        public async Task TestMergeDFSWithSilentlyInterruptedExploration()
         {
             using var exhausted = TestingEngine.Create(this.GetConfiguration().WithDFSStrategy()
                 .WithTestingIterations(100), () => SchedulingPoint.Interleave());
@@ -168,7 +168,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestExhaustionSurvivesClone()
+        public async Task TestExhaustionSurvivesClone()
         {
             var cloned = this.CreateReport(3, true).Clone();
 
@@ -177,7 +177,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestLegacyReportDoesNotInventExhaustionEvidence()
+        public async Task TestLegacyReportDoesNotInventExhaustionEvidence()
         {
             var serializer = new DataContractSerializer(typeof(TestReport));
             using var stream = new MemoryStream();
@@ -203,7 +203,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [InlineData(IncompleteExplorationReason.ExceededUnfairStepsBound)]
         [InlineData(IncompleteExplorationReason.NoSchedulingDecisions)]
         [InlineData(IncompleteExplorationReason.NoExecutionPaths)]
-        public void TestExhaustionPreservesOtherIncompleteReasons(IncompleteExplorationReason reason)
+        public async Task TestExhaustionPreservesOtherIncompleteReasons(IncompleteExplorationReason reason)
         {
             var report = this.CreateReport(3, true);
             switch (reason)
@@ -241,7 +241,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestExhaustionPreservesWarningsAndVerdictPriority()
+        public async Task TestExhaustionPreservesWarningsAndVerdictPriority()
         {
             var report = this.CreateReport(3, true);
             report.Configuration.WithStrictBoundCheckingEnabled(false);

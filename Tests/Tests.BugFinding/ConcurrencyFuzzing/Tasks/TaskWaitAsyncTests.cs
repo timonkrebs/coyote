@@ -26,7 +26,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.SystematicFuzzing
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWaitAsyncWithLongTimeoutAndConcurrentCompletion()
+        public async Task TestWaitAsyncWithLongTimeoutAndConcurrentCompletion()
         {
             // Fuzzing executes in real time, so a timeout that cannot expire during the test
             // must not be replaced by a fuzzed delay that expires immediately.
@@ -46,7 +46,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.SystematicFuzzing
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWaitAsyncWithZeroTimeoutAndIncompleteTask()
+        public async Task TestWaitAsyncWithZeroTimeoutAndIncompleteTask()
         {
             this.Test(async () =>
             {
@@ -60,7 +60,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.SystematicFuzzing
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWaitAsyncReturnsSourceResultWhenCanceledAfterSourceCompletes()
+        public async Task TestWaitAsyncReturnsSourceResultWhenCanceledAfterSourceCompletes()
         {
             this.Test(async () =>
             {

@@ -4,6 +4,7 @@
 #if NET8_0_OR_GREATER
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -17,7 +18,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestRewritingUnsafeAccessorMethod()
+        public async Task TestRewritingUnsafeAccessorMethod()
         {
             // An extern method has no IL, so rewriting must leave it without a body, which the runtime requires.
             MethodInfo accessor = typeof(ExternMethodRewritingTests).GetMethod(nameof(GetValue), BindingFlags.NonPublic | BindingFlags.Static);

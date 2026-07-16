@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Threading;
+using System.Threading.Tasks;
 using Mono.Reflection;
 using Xunit;
 using Xunit.Abstractions;
@@ -21,7 +22,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestRewritingLeavesMemoryBarriersAsRuntimeCalls()
+        public async Task TestRewritingLeavesMemoryBarriersAsRuntimeCalls()
         {
             MethodInfo[] calls = typeof(VolatileRewritingTests)
                 .GetMethod(nameof(InvokeBarriersAndVolatileAccesses), BindingFlags.NonPublic | BindingFlags.Static)

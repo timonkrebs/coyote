@@ -27,7 +27,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 10000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestNormalCompletionExactlyAtStepBound(bool isFair)
+        public async Task TestNormalCompletionExactlyAtStepBound(bool isFair)
         {
             Action test = () =>
             {
@@ -60,7 +60,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestDisabledStepBoundsDoNotLimitExploration(bool strictBounds)
+        public async Task TestDisabledStepBoundsDoNotLimitExploration(bool strictBounds)
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(3)
                 .WithMaxSchedulingSteps(0).WithStrictBoundCheckingEnabled(strictBounds),
@@ -74,7 +74,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestFailureOnStepBoundRetainsTruncation()
+        public async Task TestFailureOnStepBoundRetainsTruncation()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(1)
                 .WithMaxSchedulingSteps(1, 1).WithFailureOnMaxStepsBoundEnabled(), () =>
@@ -89,7 +89,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestDFSChoiceExhaustionDoesNotTruncatePath()
+        public async Task TestDFSChoiceExhaustionDoesNotTruncatePath()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithDFSStrategy()
                 .WithTestingIterations(100), () =>
@@ -106,7 +106,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 10000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestUncontrolledTaskWithoutSourceIsIncomplete(bool allowPartialControl)
+        public async Task TestUncontrolledTaskWithoutSourceIsIncomplete(bool allowPartialControl)
         {
             var task = (Task)NativeTasks.CreatePending(out Action complete);
             using var writer = new UncontrolledWaitWriter(complete);
@@ -140,7 +140,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestJsonReportDuringConcurrentMerges()
+        public async Task TestJsonReportDuringConcurrentMerges()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithJsonReportEnabled(), () => { });
             using var start = new ManualResetEventSlim();
@@ -191,7 +191,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 5000)]
-        public void TestEmittedReportUsesCapturedSnapshot()
+        public async Task TestEmittedReportUsesCapturedSnapshot()
         {
             var configuration = this.GetConfiguration().WithTestingIterations(1).WithJsonReportEnabled();
             using var engine = TestingEngine.Create(configuration, () => { });
@@ -234,7 +234,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [InlineData(-1, true)]
         [InlineData(0, true)]
         [InlineData(1, true)]
-        public void TestFairCompletionRelativeToUnfairBound(int boundOffset, bool strictBounds)
+        public async Task TestFairCompletionRelativeToUnfairBound(int boundOffset, bool strictBounds)
         {
             Action test = () =>
             {

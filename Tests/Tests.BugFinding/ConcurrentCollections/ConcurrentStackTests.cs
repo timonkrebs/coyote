@@ -18,7 +18,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.ConcurrentCollections
         }
 
         [Fact(Timeout = 5000)]
-        public void TestConcurrentStackProperties()
+        public async Task TestConcurrentStackProperties()
         {
             this.Test(() =>
             {
@@ -37,7 +37,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.ConcurrentCollections
         }
 
         [Fact(Timeout = 5000)]
-        public void TestConcurrentStackMethods()
+        public async Task TestConcurrentStackMethods()
         {
             this.Test(() =>
             {
@@ -71,7 +71,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.ConcurrentCollections
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestConcurrentStackMethodsWithRaceCondition()
+        public async Task TestConcurrentStackMethodsWithRaceCondition()
         {
             this.TestWithError(() =>
             {

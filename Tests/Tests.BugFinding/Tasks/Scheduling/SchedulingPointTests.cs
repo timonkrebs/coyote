@@ -19,7 +19,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestInterleave()
+        public async Task TestInterleave()
         {
             this.TestWithError(async () =>
             {
@@ -52,7 +52,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestYield()
+        public async Task TestYield()
         {
             this.TestWithError(async () =>
             {
@@ -85,7 +85,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestSuppressTaskInterleaving()
+        public async Task TestSuppressTaskInterleaving()
         {
             this.Test(async () =>
             {
@@ -108,7 +108,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestAvoidSuppressTaskInterleaving()
+        public async Task TestAvoidSuppressTaskInterleaving()
         {
             this.TestWithError(async () =>
             {
@@ -134,7 +134,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestSuppressAndResumeTaskInterleaving()
+        public async Task TestSuppressAndResumeTaskInterleaving()
         {
             this.TestWithError(async () =>
             {
@@ -158,7 +158,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestSuppressLockInterleaving()
+        public async Task TestSuppressLockInterleaving()
         {
             this.Test(async () =>
             {
@@ -204,7 +204,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestSuppressNoResumeTaskInterleaving()
+        public async Task TestSuppressNoResumeTaskInterleaving()
         {
             this.Test(async () =>
             {
@@ -218,7 +218,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestNestedSuppressInterleaving()
+        public async Task TestNestedSuppressInterleaving()
         {
             this.Test(() =>
             {

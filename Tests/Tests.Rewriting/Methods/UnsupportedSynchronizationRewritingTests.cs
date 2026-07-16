@@ -20,7 +20,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestBarrierIsReportedAsUncontrolledSynchronization()
+        public async Task TestBarrierIsReportedAsUncontrolledSynchronization()
         {
             this.TestWithError(() =>
             {
@@ -35,7 +35,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestCountdownEventIsReportedAsUncontrolledSynchronization()
+        public async Task TestCountdownEventIsReportedAsUncontrolledSynchronization()
         {
             this.TestWithError(() =>
             {
@@ -59,7 +59,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         [InlineData(2)]
         [InlineData(3)]
 #endif
-        public void TestNamedEventCreationIsRejected(int overload)
+        public async Task TestNamedEventCreationIsRejected(int overload)
         {
             string name = NamedEventProvider.CreateUniqueName();
             bool isCreated = false;
@@ -88,7 +88,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         [InlineData(3, null)]
         [InlineData(3, "")]
 #endif
-        public void TestUnnamedEventCreationIsControlled(int overload, string name)
+        public async Task TestUnnamedEventCreationIsControlled(int overload, string name)
         {
             if (name?.Length is 0 && !OperatingSystem.IsWindows())
             {
@@ -117,7 +117,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUnnamedConstructorIsControlled()
+        public async Task TestUnnamedConstructorIsControlled()
         {
             this.Test(async () =>
             {
@@ -130,7 +130,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestNamedEventOpeningIsReportedAsUncontrolledSynchronization()
+        public async Task TestNamedEventOpeningIsReportedAsUncontrolledSynchronization()
         {
             if (!OperatingSystem.IsWindows())
             {
@@ -170,7 +170,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
 
 #if NET10_0_OR_GREATER
         [Fact(Timeout = 5000)]
-        public void TestNamedWaitHandleOptionsOpeningIsReportedAsUncontrolledSynchronization()
+        public async Task TestNamedWaitHandleOptionsOpeningIsReportedAsUncontrolledSynchronization()
         {
             if (!OperatingSystem.IsWindows())
             {
@@ -195,7 +195,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestNamedMutexWithOptionsIsReportedAsUncontrolledSynchronization()
+        public async Task TestNamedMutexWithOptionsIsReportedAsUncontrolledSynchronization()
         {
             string name = NamedEventProvider.CreateUniqueName();
             this.TestWithError(() =>
@@ -206,7 +206,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestNamedSemaphoreWithOptionsIsReportedAsUncontrolledSynchronization()
+        public async Task TestNamedSemaphoreWithOptionsIsReportedAsUncontrolledSynchronization()
         {
             string name = NamedEventProvider.CreateUniqueName();
             this.TestWithError(() =>

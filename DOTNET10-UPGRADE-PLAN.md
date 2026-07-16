@@ -366,6 +366,16 @@ Items 1–5 carry the context gathered while executing the upgrade (#3, #4).
    migration needs the sync `Timeout` facts converted to async (or the
    timeouts dropped), after which xunit core, the adapter, and the analyzers
    can move forward together.
+   **Status: the "≥ 2.6" half is delivered** — the 1,367 synchronous
+   `Timeout` facts are converted to `async Task` (bodies unchanged and still
+   synchronous, `CS1998` suppressed per test project; the timeouts stay the
+   best-effort guard they always were, since a synchronously-blocking body
+   never returns control for the runner's watchdog), and xunit core is on
+   `v2.9.3` with its current analyzers. The **xunit v3** half has a
+   structural blocker: v3 supports `net472+` and `net8+` only, while the
+   test projects still build and run on `net462`; moving to v3 means bumping
+   the test-only TFM to `net472` (products can stay `net462`) and adopting
+   the v3 runner model.
 5. **Modernize the `Raft.Azure` sample off `Microsoft.Azure.ServiceBus`.**
    The package is retired and pulls vulnerable `IdentityModel` 5.4.0
    transitives, which the SDK's transitive NuGet audit flags; upstream's

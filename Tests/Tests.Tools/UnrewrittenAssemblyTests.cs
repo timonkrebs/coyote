@@ -26,7 +26,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestUnrewrittenEntryAssemblyVerdict(bool isStrict)
+        public async Task TestUnrewrittenEntryAssemblyVerdict(bool isStrict)
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(3)
                 .WithStrictExplorationEnabled(isStrict), NativeTaskWithSchedulingPoint);
@@ -45,7 +45,7 @@ namespace Microsoft.Coyote.Tools.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUnrewrittenVerdictSurvivesClone()
+        public async Task TestUnrewrittenVerdictSurvivesClone()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(1),
                 NativeTaskWithSchedulingPoint);
@@ -60,7 +60,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestUnrewrittenVerdictSurvivesMerge(bool isUnrewrittenSource)
+        public async Task TestUnrewrittenVerdictSurvivesMerge(bool isUnrewrittenSource)
         {
             var configuration = this.GetConfiguration().WithTestingIterations(1);
             using var engine = TestingEngine.Create(configuration, NativeTaskWithSchedulingPoint);
@@ -76,7 +76,7 @@ namespace Microsoft.Coyote.Tools.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUnrewrittenAssemblyIsRecordedBeforeExecution()
+        public async Task TestUnrewrittenAssemblyIsRecordedBeforeExecution()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(0),
                 NativeTaskWithSchedulingPoint);
@@ -88,7 +88,7 @@ namespace Microsoft.Coyote.Tools.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestReportWithoutRewriteStateIsNeutral()
+        public async Task TestReportWithoutRewriteStateIsNeutral()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(1),
                 NativeTaskWithSchedulingPoint);
@@ -109,7 +109,7 @@ namespace Microsoft.Coyote.Tools.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUnrewrittenVerdictPreservesBugAndErrorPriority()
+        public async Task TestUnrewrittenVerdictPreservesBugAndErrorPriority()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(1), () =>
             {
@@ -127,7 +127,7 @@ namespace Microsoft.Coyote.Tools.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUnrewrittenActorEntryAssemblyVerdict()
+        public async Task TestUnrewrittenActorEntryAssemblyVerdict()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(1),
                 runtime => runtime.CreateActor(typeof(EmptyActor)));

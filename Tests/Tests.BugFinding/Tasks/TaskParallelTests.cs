@@ -18,7 +18,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestParallelFor()
+        public async Task TestParallelFor()
         {
             this.Test(() =>
             {
@@ -35,7 +35,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestParallelForEach()
+        public async Task TestParallelForEach()
         {
             this.Test(() =>
             {
