@@ -2,7 +2,7 @@
 # Licensed under the MIT License.
 
 param(
-    [ValidateSet("net11.0", "net10.0", "net8.0", "net462")]
+    [ValidateSet("net11.0", "net10.0", "net8.0", "net472")]
     [string]$framework = "net11.0",
     [ValidateSet("all", "runtime", "rewriting", "testing", "actors", "actors-testing", "tools")]
     [string]$test = "all",

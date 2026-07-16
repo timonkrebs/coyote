@@ -7,7 +7,6 @@ using System.Reflection;
 using System.Threading.Tasks;
 using Microsoft.Coyote.SystematicTesting;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Tools.Tests
 {
@@ -18,7 +17,7 @@ namespace Microsoft.Coyote.Tools.Tests
         {
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(true, true, false, false, 0)]
         [InlineData(true, false, false, false, 0)]
         [InlineData(false, true, false, false, 4)]

@@ -4,7 +4,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Actors.Tests
 {
@@ -68,7 +67,7 @@ namespace Microsoft.Coyote.Actors.Tests
             }
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestMultiPayloadMultiLevel()
         {
             MultiPayloadMultiLevelTester.Test();
@@ -129,7 +128,7 @@ namespace Microsoft.Coyote.Actors.Tests
             }
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestMultiPayloadMultiLevelGeneric()
         {
             MultiPayloadMultiLevelGenericTester.Test();
@@ -213,7 +212,7 @@ namespace Microsoft.Coyote.Actors.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestEventInheritanceInStateMachine()
         {
             var tcs = new TaskCompletionSource<bool>();

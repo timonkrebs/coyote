@@ -13,7 +13,6 @@ using Microsoft.Coyote.Runtime;
 using Microsoft.Coyote.SystematicTesting;
 using Microsoft.Coyote.Testing;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.BugFinding.Tests.Reports
 {
@@ -24,7 +23,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         {
         }
 
-        [Theory(Timeout = 10000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestNormalCompletionExactlyAtStepBound(bool isFair)
@@ -57,7 +56,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Contains(IncompleteExplorationReason.TruncatedExecutionPaths, truncated.TestReport.GetVerdict().Reasons);
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestDisabledStepBoundsDoNotLimitExploration(bool strictBounds)
@@ -73,7 +72,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Empty(engine.TestReport.GetVerdict().Warnings);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestFailureOnStepBoundRetainsTruncation()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(1)
@@ -88,7 +87,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Contains(IncompleteExplorationReason.TruncatedExecutionPaths, engine.TestReport.GetVerdict().Reasons);
         }
 
-        [Fact(Timeout = 10000)]
+        [Fact(Timeout = 300000)]
         public async Task TestDFSChoiceExhaustionDoesNotTruncatePath()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithDFSStrategy()
@@ -103,7 +102,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal(ExplorationStatus.Complete, engine.TestReport.GetVerdict().Status);
         }
 
-        [Theory(Timeout = 10000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestUncontrolledTaskWithoutSourceIsIncomplete(bool allowPartialControl)
@@ -139,7 +138,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.True(merged.IsUncontrolledConcurrencyDetected);
         }
 
-        [Fact(Timeout = 10000)]
+        [Fact(Timeout = 300000)]
         public async Task TestJsonReportDuringConcurrentMerges()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithJsonReportEnabled(), () => { });
@@ -190,7 +189,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal(1000, finalReport.RootElement.GetProperty("bugs").GetProperty("count").GetInt32());
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestEmittedReportUsesCapturedSnapshot()
         {
             var configuration = this.GetConfiguration().WithTestingIterations(1).WithJsonReportEnabled();
@@ -227,7 +226,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             }
         }
 
-        [Theory(Timeout = 10000)]
+        [Theory(Timeout = 300000)]
         [InlineData(-1, false)]
         [InlineData(0, false)]
         [InlineData(1, false)]

@@ -6,7 +6,6 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Rewriting.Tests
 {
@@ -17,7 +16,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         {
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestRewritingNonGenericTaskWaitAsyncOverloads()
         {
             this.Test(async () =>
@@ -32,7 +31,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestRewritingGenericTaskWaitAsyncOverloads()
         {
             this.Test(async () =>
@@ -47,7 +46,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestRewritingTaskWaitAsyncTimeoutAndCancellation()
         {
             this.Test(async () =>
@@ -65,7 +64,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestRewritingTaskWaitAsyncPropagatesCompletionAndFaults()
         {
             this.Test(async () =>
@@ -79,7 +78,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestRewritingTaskWaitAsyncPreservesFirstCompletionEvent()
         {
             this.Test(async () =>

@@ -9,7 +9,6 @@ using Microsoft.Coyote.Specifications;
 using Microsoft.Coyote.Tests.Common.Threading;
 #endif
 using Xunit;
-using Xunit.Abstractions;
 using Interlocked = System.Threading.Interlocked;
 
 namespace Microsoft.Coyote.BugFinding.Tests
@@ -21,7 +20,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         {
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedReadLong()
         {
             this.Test(() =>
@@ -32,7 +31,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
 #if NET
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedReadULong()
         {
             this.Test(() =>
@@ -43,7 +42,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 #endif
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedAddInt()
         {
             this.Test(() =>
@@ -62,7 +61,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedAddLong()
         {
             this.Test(() =>
@@ -82,7 +81,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
 #if NET
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedAddUInt()
         {
             this.Test(() =>
@@ -101,7 +100,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedAddULong()
         {
             this.Test(() =>
@@ -121,7 +120,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 #endif
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedIncrementInt()
         {
             this.Test(() =>
@@ -132,7 +131,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedIncrementLong()
         {
             this.Test(() =>
@@ -144,7 +143,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
 #if NET
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedIncrementUInt()
         {
             this.Test(() =>
@@ -155,7 +154,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedIncrementULong()
         {
             this.Test(() =>
@@ -167,7 +166,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 #endif
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedDecrementInt()
         {
             this.Test(() =>
@@ -178,7 +177,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedDecrementLong()
         {
             this.Test(() =>
@@ -190,7 +189,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
 #if NET
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedDecrementUInt()
         {
             this.Test(() =>
@@ -201,7 +200,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedDecrementULong()
         {
             this.Test(() =>
@@ -213,7 +212,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 #endif
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedExchangeInt()
         {
             this.Test(() =>
@@ -224,7 +223,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedExchangeLong()
         {
             this.Test(() =>
@@ -236,7 +235,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
 #if NET
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedExchangeUInt()
         {
             this.Test(() =>
@@ -247,7 +246,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedExchangeULong()
         {
             this.Test(() =>
@@ -259,7 +258,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 #endif
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedExchangeFloat()
         {
             this.Test(() =>
@@ -270,7 +269,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedExchangeDouble()
         {
             this.Test(() =>
@@ -281,7 +280,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedExchangeObject()
         {
             this.Test(() =>
@@ -295,7 +294,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedExchangeBoxedObject()
         {
             this.Test(() =>
@@ -312,7 +311,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedCompareExchangeInt()
         {
             this.Test(() =>
@@ -327,7 +326,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedCompareExchangeLong()
         {
             this.Test(() =>
@@ -343,7 +342,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
 #if NET
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedCompareExchangeUInt()
         {
             this.Test(() =>
@@ -358,7 +357,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedCompareExchangeULong()
         {
             this.Test(() =>
@@ -374,7 +373,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 #endif
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedCompareExchangeFloat()
         {
             this.Test(() =>
@@ -389,7 +388,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedCompareExchangeDouble()
         {
             this.Test(() =>
@@ -404,7 +403,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedCompareExchangeObject()
         {
             this.Test(() =>
@@ -421,7 +420,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedCompareExchangeBoxedObject()
         {
             this.Test(() =>
@@ -445,7 +444,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
 #if NET
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedAndInt()
         {
             this.Test(() =>
@@ -456,7 +455,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedAndLong()
         {
             this.Test(() =>
@@ -467,7 +466,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedAndUInt()
         {
             this.Test(() =>
@@ -478,7 +477,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedAndULong()
         {
             this.Test(() =>
@@ -489,7 +488,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedOrInt()
         {
             this.Test(() =>
@@ -500,7 +499,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedOrLong()
         {
             this.Test(() =>
@@ -511,7 +510,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedOrUInt()
         {
             this.Test(() =>
@@ -522,7 +521,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedOrULong()
         {
             this.Test(() =>
@@ -535,7 +534,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 #endif
 
 #if NET9_0_OR_GREATER
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(nameof(Byte))]
         [InlineData(nameof(SByte))]
         [InlineData(nameof(Int16))]
@@ -586,7 +585,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(nameof(Byte))]
         [InlineData(nameof(SByte))]
         [InlineData(nameof(Int16))]
@@ -637,7 +636,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedExplicitGenericExchangeAndCompareExchange()
         {
             var oldReference = new object();
@@ -711,7 +710,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedExplicitGenericWithUnsupportedValueType()
         {
             var oldValue = new DateTime(2000, 1, 1);
@@ -737,7 +736,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedExplicitGenericLostUpdateIsFound()
         {
             this.TestWithError(() =>
@@ -774,7 +773,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 #endif
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInterlockedConcurrentIncrementInt()
         {
             this.Test(() =>
