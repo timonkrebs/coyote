@@ -2,7 +2,7 @@
 // Licensed under the MIT License.
 
 using Microsoft.Coyote.Runtime;
-using Xunit.Abstractions;
+using Xunit;
 
 namespace Microsoft.Coyote.Actors.BugFinding.Tests.Logging
 {

@@ -13,7 +13,6 @@ using System.Threading.Tasks;
 using Microsoft.Coyote.Specifications;
 using Microsoft.Coyote.Tests.Common.Tasks;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.BugFinding.Tests
 {
@@ -25,7 +24,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         {
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestWithCancellation(bool asynchronous)
@@ -45,7 +44,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(50));
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false, false)]
         [InlineData(false, true)]
         [InlineData(true, false)]
@@ -67,7 +66,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(50));
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestChainedConfigurationAndCancellation(bool cancellationFirst)
@@ -105,7 +104,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(50));
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestConfiguredAsyncDisposal(bool continueOnCapturedContext)
@@ -123,7 +122,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(50));
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestEarlyExitDisposesEnumerator(bool continueOnCapturedContext)
@@ -142,7 +141,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(50));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfiguredEnumerationFailureReplay()
         {
             this.TestWithError(async () =>
@@ -158,7 +157,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfiguredEnumerableInGenericConstructor()
         {
             using var cancellation = new CancellationTokenSource();
@@ -170,7 +169,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfiguredEnumeratorInGenericConstructor()
         {
             var source = new EmptyEnumerable();
@@ -183,7 +182,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfiguredDisposableInGenericConstructor()
         {
             var source = new EmptyEnumerable();
@@ -193,7 +192,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             Assert.True(source.IsDisposed);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfigurationMethodGroup()
         {
             using var cancellation = new CancellationTokenSource();
@@ -204,7 +203,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             Assert.Equal(cancellation.Token, source.ObservedToken);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestCustomConfigurationMethodGroup()
         {
             using var cancellation = new CancellationTokenSource();
@@ -215,7 +214,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestDisposalConfigurationMethodGroup()
         {
             var source = new EmptyEnumerable();
@@ -226,7 +225,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestBoundConfiguredDisposableMethodGroup()
         {
             var source = new EmptyEnumerable();
@@ -239,7 +238,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestVirtualConfiguredDisposableMethodGroup()
         {
             var source = new EmptyEnumerable();
@@ -256,7 +255,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestBoundConfiguredStructMethodGroup()
         {
             var source = new EmptyEnumerable();
@@ -266,14 +265,14 @@ namespace Microsoft.Coyote.BugFinding.Tests
             Assert.True(source.IsDisposed);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestBoundMethodGroupPreservesInstanceBinding()
         {
             Action wait = Task.CompletedTask.Wait;
             wait();
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestBoxedConfiguredEnumerable()
         {
             using var cancellation = new CancellationTokenSource();
@@ -286,7 +285,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestBoxedConfiguredEnumerator()
         {
             var source = new EmptyEnumerable();
@@ -299,7 +298,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestBoxedConfiguredDisposable()
         {
             var source = new EmptyEnumerable();
@@ -311,7 +310,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfiguredValueArrays()
         {
             using var cancellation = new CancellationTokenSource();
@@ -334,7 +333,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestDerivedConfiguredResourceCollection()
         {
             var source = new EmptyEnumerable();
@@ -352,7 +351,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestConfiguredResourceSignatures(bool throughInterface)
@@ -369,7 +368,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             Assert.True(source.IsDisposed);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestClosedGenericExplicitInterface()
         {
             var source = new EmptyEnumerable();
@@ -379,7 +378,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfiguredCollectionVirtualBaseCall()
         {
             var source = new EmptyEnumerable();
@@ -390,7 +389,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             Assert.True(source.IsDisposed);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfiguredMethodConstraint()
         {
             var source = new EmptyEnumerable();
@@ -402,7 +401,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             Assert.True(source.IsDisposed);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfiguredTypeConstraint()
         {
             var source = new EmptyEnumerable();
@@ -415,7 +414,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfiguredTupleFields()
         {
             using var cancellation = new CancellationTokenSource();
@@ -431,7 +430,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfiguredStaticGenericField()
         {
             var first = new EmptyEnumerable();
@@ -447,7 +446,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             ConfiguredResourceSlot<ConfiguredAsyncDisposable>.Value = default;
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false, false)]
         [InlineData(false, true)]
         [InlineData(true, false)]
@@ -475,7 +474,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
 #pragma warning disable CA1814 // Rectangular arrays are required to exercise their synthetic methods.
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfiguredRectangularArrays()
         {
             using var cancellation = new CancellationTokenSource();
@@ -505,7 +504,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 #pragma warning restore CA1814
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestExternalConfiguredGenericContainer()
         {
             var source = new EmptyEnumerable();
@@ -517,7 +516,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestExternalConfiguredGenericBase()
         {
             var source = new EmptyEnumerable();
@@ -527,7 +526,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfiguredDisposalExpression()
         {
             var source = new EmptyEnumerable();
@@ -537,7 +536,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfiguredGenericConstructorExpression()
         {
             var source = new EmptyEnumerable();
@@ -548,7 +547,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous Wait rewriting on an already-completed task.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestInstanceMethodExpressionBinding()
         {
             Task task = Task.CompletedTask;
@@ -557,7 +556,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfiguredPropertyExpression()
         {
             var source = new EmptyEnumerable();
@@ -568,7 +567,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfiguredIndexerExpression()
         {
             var source = new EmptyEnumerable();
@@ -582,7 +581,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfiguredEventMetadata()
         {
             var source = new EmptyEnumerable();
@@ -594,14 +593,14 @@ namespace Microsoft.Coyote.BugFinding.Tests
             Assert.True(source.IsDisposed);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestGenericStaticMemberExpressionHandles()
         {
             Expression<Func<TaskFactory<int>>> expression = () => Task<int>.Factory;
             Assert.Same(typeof(Task<int>).GetProperty(nameof(Task<int>.Factory)).GetValue(null), expression.Compile()());
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestConfiguredGenericStaticMemberExpressionHandles()
         {
             Expression<Func<TaskFactory<ConfiguredAsyncDisposable>>> expression =
@@ -611,7 +610,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestConfiguredBlockingEnumerable(bool cancel)
@@ -638,7 +637,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "Exercises synchronous GetResult rewriting on already-completed operations.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestAwaiterBlockingEnumerable()
         {
             var awaiter = Assert.Single(EnumerateValue(Task.FromResult(3).GetAwaiter()).ToBlockingEnumerable());

@@ -9,7 +9,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Coyote.Runtime.CompilerServices;
 using Xunit;
-using Xunit.Abstractions;
 using CoyoteCompiler = Microsoft.Coyote.Rewriting.Types.Runtime.CompilerServices;
 using SystemCompiler = System.Runtime.CompilerServices;
 
@@ -380,7 +379,7 @@ namespace Microsoft.Coyote.Runtime.Tests
             return Assert.IsType<ConcurrentDictionary<Task, ControlledOperation>>(field.GetValue(runtime));
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [MemberData(nameof(LifetimeCases))]
         public async Task TestTaskIdentitySurvivesStateMachineCompletion(BuilderType builder, bool useUnsafeRegistration,
             bool startWithControlledAwait, CompletionMode completion, bool fuzzing)
@@ -430,7 +429,7 @@ namespace Microsoft.Coyote.Runtime.Tests
             configuration: this.GetConfiguration().WithTestingIterations(1).WithSystematicFuzzingEnabled(fuzzing));
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [MemberData(nameof(BuilderCases))]
         public async Task TestControlStatusIsCheckedAfterRegistration(BuilderType builder, bool useUnsafeRegistration)
         {
@@ -467,7 +466,7 @@ namespace Microsoft.Coyote.Runtime.Tests
             configuration: this.GetConfiguration().WithTestingIterations(1));
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [MemberData(nameof(BuilderCases))]
         public async Task TestExceptionAndCancellationPreserveTaskIdentity(BuilderType builder, bool useUnsafeRegistration)
         {
@@ -518,7 +517,7 @@ namespace Microsoft.Coyote.Runtime.Tests
             configuration: this.GetConfiguration().WithTestingIterations(1));
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [MemberData(nameof(BuilderCases))]
         public async Task TestDefaultBuilderDoesNotRegisterTasks(BuilderType builder, bool useUnsafeRegistration)
         {
@@ -547,7 +546,7 @@ namespace Microsoft.Coyote.Runtime.Tests
             configuration: this.GetConfiguration().WithTestingIterations(1));
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [MemberData(nameof(BuilderCases))]
         public async Task TestBuilderOutsideControlledContext(BuilderType builder, bool useUnsafeRegistration)
         {

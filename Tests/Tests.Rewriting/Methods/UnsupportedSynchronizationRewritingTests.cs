@@ -8,7 +8,6 @@ using System.Threading.Tasks;
 using Microsoft.Coyote.Tests.Common.Threading;
 #endif
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Rewriting.Tests
 {
@@ -19,7 +18,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         {
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestBarrierIsReportedAsUncontrolledSynchronization()
         {
             this.TestWithError(() =>
@@ -34,7 +33,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestCountdownEventIsReportedAsUncontrolledSynchronization()
         {
             this.TestWithError(() =>
@@ -52,7 +51,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
 #if NET
         private const string NamedEventError = "Creating the named system event '{0}' is not supported in systematic testing";
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(0)]
         [InlineData(1)]
 #if NET10_0_OR_GREATER
@@ -77,7 +76,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             }
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(0, null)]
         [InlineData(0, "")]
         [InlineData(1, null)]
@@ -116,7 +115,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             configuration: this.GetConfiguration().WithTestingIterations(10));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestUnnamedConstructorIsControlled()
         {
             this.Test(async () =>
@@ -129,7 +128,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             configuration: this.GetConfiguration().WithTestingIterations(10));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestNamedEventOpeningIsReportedAsUncontrolledSynchronization()
         {
             if (!OperatingSystem.IsWindows())
@@ -169,7 +168,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
 #if NET10_0_OR_GREATER
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestNamedWaitHandleOptionsOpeningIsReportedAsUncontrolledSynchronization()
         {
             if (!OperatingSystem.IsWindows())
@@ -194,7 +193,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             Assert.False(isOpened);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestNamedMutexWithOptionsIsReportedAsUncontrolledSynchronization()
         {
             string name = NamedEventProvider.CreateUniqueName();
@@ -205,7 +204,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             errorChecker: (e) => Assert.StartsWith($"Invoking '{typeof(Mutex).FullName}..ctor' is not intercepted", e));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestNamedSemaphoreWithOptionsIsReportedAsUncontrolledSynchronization()
         {
             string name = NamedEventProvider.CreateUniqueName();

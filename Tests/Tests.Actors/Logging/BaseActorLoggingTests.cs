@@ -3,7 +3,7 @@
 
 using System.Threading.Tasks;
 using Microsoft.Coyote.Specifications;
-using Xunit.Abstractions;
+using Xunit;
 
 namespace Microsoft.Coyote.Actors.Tests.Logging
 {

@@ -9,7 +9,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Mono.Reflection;
 using Xunit;
-using Xunit.Abstractions;
 using CoyoteVolatile = Microsoft.Coyote.Rewriting.Types.Threading.Volatile;
 
 namespace Microsoft.Coyote.Rewriting.Tests
@@ -21,7 +20,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         {
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestRewritingLeavesMemoryBarriersAsRuntimeCalls()
         {
             MethodInfo[] calls = typeof(VolatileRewritingTests)

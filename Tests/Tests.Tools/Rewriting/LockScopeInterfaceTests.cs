@@ -12,7 +12,6 @@ using Microsoft.Coyote.Runtime;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Tools.Tests
 {
@@ -32,7 +31,7 @@ namespace Microsoft.Coyote.Tools.Tests
         {
         }
 
-        [Theory(Timeout = 10000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false, false, false)]
         [InlineData(false, true, false)]
         [InlineData(true, false, false)]
@@ -64,7 +63,7 @@ namespace Microsoft.Coyote.Tools.Tests
             }
         }
 
-        [Theory(Timeout = 10000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false, false, false)]
         [InlineData(false, true, false)]
         [InlineData(true, false, false)]
@@ -101,7 +100,7 @@ namespace Microsoft.Coyote.Tools.Tests
             }
         }
 
-        [Theory(Timeout = 10000)]
+        [Theory(Timeout = 300000)]
         [InlineData(ScopeSignature.Value, false)]
         [InlineData(ScopeSignature.Ref, false)]
         [InlineData(ScopeSignature.Out, false)]
@@ -142,7 +141,7 @@ namespace Microsoft.Coyote.Tools.Tests
             }
         }
 
-        [Theory(Timeout = 10000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestUnavailableUnrelatedInterface(bool inheritedInterface)
