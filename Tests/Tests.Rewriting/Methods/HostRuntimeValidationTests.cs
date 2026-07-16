@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
+using System.Threading.Tasks;
 using Microsoft.Coyote.Logging;
 using Microsoft.Coyote.Runtime;
 using Mono.Cecil;
@@ -29,7 +30,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestMatchingTargetFrameworkMetadataIsAccepted()
+        public async Task TestMatchingTargetFrameworkMetadataIsAccepted()
         {
             string assemblyPath = typeof(HostRuntimeValidationTests).Assembly.Location;
             TargetRuntimeValidator.ValidateTestingTarget(assemblyPath);
@@ -40,7 +41,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         [InlineData(null)]
         [InlineData("not-a-framework")]
         [InlineData(".NETStandard,Version=v2.0")]
-        public void TestUnrestrictedTargetFrameworkMetadataIsAccepted(string targetFramework)
+        public async Task TestUnrestrictedTargetFrameworkMetadataIsAccepted(string targetFramework)
         {
             string assemblyPath = CreateAssemblyWithTargetFramework(targetFramework);
             try
@@ -55,7 +56,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestNewerTargetFrameworkHasAnActionableDiagnostic()
+        public async Task TestNewerTargetFrameworkHasAnActionableDiagnostic()
         {
             int targetMajorVersion = Environment.Version.Major + 1;
             string targetFramework = $".NETCoreApp,Version=v{targetMajorVersion}.0";
@@ -79,7 +80,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         [Theory(Timeout = 5000)]
         [InlineData(1)]
         [InlineData(2)]
-        public void TestOlderTargetFrameworkIsAcceptedWhenTesting(int majorVersionOffset)
+        public async Task TestOlderTargetFrameworkIsAcceptedWhenTesting(int majorVersionOffset)
         {
             // The .NET runtime rolls forward, so a newer host can load an older target assembly. For
             // example, the net10.0 host must still be able to test a net8.0 assembly.
@@ -98,7 +99,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         [Theory(Timeout = 5000)]
         [InlineData(1)]
         [InlineData(2)]
-        public void TestNewerTargetFrameworkIsRejectedWhenRewriting(int majorVersionOffset)
+        public async Task TestNewerTargetFrameworkIsRejectedWhenRewriting(int majorVersionOffset)
         {
             // Covers the net8.0 host rejecting a net10.0 target assembly.
             int targetMajorVersion = Environment.Version.Major + majorVersionOffset;
@@ -124,7 +125,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         [Theory(Timeout = 5000)]
         [InlineData(1)]
         [InlineData(2)]
-        public void TestOlderTargetFrameworkIsRejectedWhenRewriting(int majorVersionOffset)
+        public async Task TestOlderTargetFrameworkIsRejectedWhenRewriting(int majorVersionOffset)
         {
             // Covers the net10.0 host rejecting net9.0 and net8.0 target assemblies.
             int targetMajorVersion = Environment.Version.Major - majorVersionOffset;
@@ -153,7 +154,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         [Theory(Timeout = 10000)]
         [InlineData(1)]
         [InlineData(2)]
-        public void TestRewritingOlderTargetFrameworkDoesNotModifyAssembly(int majorVersionOffset)
+        public async Task TestRewritingOlderTargetFrameworkDoesNotModifyAssembly(int majorVersionOffset)
         {
             // Covers the net10.0 host refusing to rewrite net9.0 and net8.0 target assemblies. Before
             // this validation existed, rewriting reported success but injected .NET 10 references that
@@ -165,7 +166,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         [Theory(Timeout = 10000)]
         [InlineData(1)]
         [InlineData(2)]
-        public void TestRewritingNewerTargetFrameworkDoesNotModifyAssembly(int majorVersionOffset)
+        public async Task TestRewritingNewerTargetFrameworkDoesNotModifyAssembly(int majorVersionOffset)
         {
             // Covers the net8.0 host refusing to rewrite a net10.0 target assembly.
             int targetMajorVersion = Environment.Version.Major + majorVersionOffset;
@@ -173,7 +174,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 10000)]
-        public void TestRewritingSameTargetFrameworkSucceeds()
+        public async Task TestRewritingSameTargetFrameworkSucceeds()
         {
             string directory = CreateScratchDirectory();
             try
@@ -203,7 +204,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         [InlineData(false, 1)]
         [InlineData(true, -1)]
         [InlineData(true, 1)]
-        public void TestRewritingIncompatibleTransitiveDependencyPreservesFiles(bool replaceAssemblies,
+        public async Task TestRewritingIncompatibleTransitiveDependencyPreservesFiles(bool replaceAssemblies,
             int majorVersionOffset)
         {
             string directory = CreateScratchDirectory();
@@ -247,7 +248,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 10000)]
-        public void TestRewritingMatchingTransitiveDependenciesSucceeds()
+        public async Task TestRewritingMatchingTransitiveDependenciesSucceeds()
         {
             string directory = CreateScratchDirectory();
             try

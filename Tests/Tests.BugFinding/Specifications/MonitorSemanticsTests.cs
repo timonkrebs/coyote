@@ -36,7 +36,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Specifications
         }
 
         [Fact(Timeout = 5000)]
-        public void TestSchedulingPointsDuringMonitor()
+        public async Task TestSchedulingPointsDuringMonitor()
         {
             this.TestWithError(() =>
             {
@@ -70,7 +70,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Specifications
         }
 
         [Fact(Timeout = 5000)]
-        public void TestSuppressedSchedulingPointsDuringMonitor()
+        public async Task TestSuppressedSchedulingPointsDuringMonitor()
         {
             this.Test(async () =>
             {

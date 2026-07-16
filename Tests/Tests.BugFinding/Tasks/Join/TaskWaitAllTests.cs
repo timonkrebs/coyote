@@ -34,7 +34,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitAllWithTwoSynchronousTasks()
+        public async Task TestWaitAllWithTwoSynchronousTasks()
         {
             this.TestWithError(() =>
             {
@@ -51,7 +51,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitAllWithTwoAsynchronousTasks()
+        public async Task TestWaitAllWithTwoAsynchronousTasks()
         {
             this.TestWithError(() =>
             {
@@ -68,7 +68,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitAllWithTwoParallelTasks()
+        public async Task TestWaitAllWithTwoParallelTasks()
         {
             this.TestWithError(() =>
             {
@@ -94,7 +94,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitAllWithTwoSynchronousTaskWithResults()
+        public async Task TestWaitAllWithTwoSynchronousTaskWithResults()
         {
             this.TestWithError(() =>
             {
@@ -112,7 +112,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitAllWithTwoAsynchronousTaskWithResults()
+        public async Task TestWaitAllWithTwoAsynchronousTaskWithResults()
         {
             this.TestWithError(() =>
             {
@@ -129,7 +129,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitAllWithTwoParallelSynchronousTaskWithResults()
+        public async Task TestWaitAllWithTwoParallelSynchronousTaskWithResults()
         {
             this.TestWithError(() =>
             {
@@ -158,7 +158,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitAllWithTwoParallelAsynchronousTaskWithResults()
+        public async Task TestWaitAllWithTwoParallelAsynchronousTaskWithResults()
         {
             this.TestWithError(() =>
             {
@@ -185,7 +185,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitAllDeadlock()
+        public async Task TestWaitAllDeadlock()
         {
             this.TestWithError(async () =>
             {
@@ -204,7 +204,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitAllWithResultsAndDeadlock()
+        public async Task TestWaitAllWithResultsAndDeadlock()
         {
             this.TestWithError(async () =>
             {
@@ -223,7 +223,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitAllWithExceptionThrown()
+        public async Task TestWaitAllWithExceptionThrown()
         {
             this.TestWithException<InvalidOperationException>(() =>
             {
@@ -253,7 +253,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
 #if NET10_0_OR_GREATER
         [Fact(Timeout = 5000)]
-        public void TestWaitAllEnumerableWithAlreadyCanceledToken()
+        public async Task TestWaitAllEnumerableWithAlreadyCanceledToken()
         {
             this.TestWithException<OperationCanceledException>(() =>
             {
@@ -272,7 +272,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 #if NET10_0_OR_GREATER
         [InlineData(true)]
 #endif
-        public void TestWaitAllObservesCancellationWhileBlocked(bool isEnumerable)
+        public async Task TestWaitAllObservesCancellationWhileBlocked(bool isEnumerable)
         {
             this.Test(() =>
             {
@@ -331,7 +331,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         [InlineData(true, WaitAsyncSourceEvent.Cancellation, false)]
         [InlineData(true, WaitAsyncSourceEvent.Cancellation, true)]
 #endif
-        public void TestWaitAllPreservesFirstEventWhileBlocked(bool isEnumerable, WaitAsyncSourceEvent sourceEvent,
+        public async Task TestWaitAllPreservesFirstEventWhileBlocked(bool isEnumerable, WaitAsyncSourceEvent sourceEvent,
             bool isCancellationFirst)
         {
             // The uncontrolled wait is blocked when both events happen, so a completion that precedes
@@ -393,7 +393,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 #if NET10_0_OR_GREATER
         [InlineData(true)]
 #endif
-        public void TestWaitAllWithCompletedTasksAndAlreadyCanceledToken(bool isEnumerable)
+        public async Task TestWaitAllWithCompletedTasksAndAlreadyCanceledToken(bool isEnumerable)
         {
             using var uncontrolledCancellation = new CancellationTokenSource();
             uncontrolledCancellation.Cancel();
@@ -421,7 +421,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 #if NET10_0_OR_GREATER
         [InlineData(true)]
 #endif
-        public void TestWaitAllWithCancelableTokenAndControlledCompletion(bool isEnumerable)
+        public async Task TestWaitAllWithCancelableTokenAndControlledCompletion(bool isEnumerable)
         {
             this.Test(() =>
             {
@@ -439,7 +439,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 #if NET10_0_OR_GREATER
         [InlineData(true)]
 #endif
-        public void TestWaitAllWithNeverCanceledTokenDeadlock(bool isEnumerable)
+        public async Task TestWaitAllWithNeverCanceledTokenDeadlock(bool isEnumerable)
         {
             this.TestWithError(() =>
             {

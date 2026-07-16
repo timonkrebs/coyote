@@ -24,7 +24,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestRewritingMonitorTryEnterWithMillisecondsTimeout()
+        public async Task TestRewritingMonitorTryEnterWithMillisecondsTimeout()
         {
             Assert.Equal(typeof(Microsoft.Coyote.Rewriting.Types.Threading.Monitor),
                 GetCall(nameof(TryEnterWithMillisecondsTimeout), nameof(Monitor.TryEnter)).DeclaringType);
@@ -55,7 +55,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
 
 #if NET7_0_OR_GREATER
         [Fact(Timeout = 5000)]
-        public void TestRewritingTaskWaitWithTimeSpanAndCancellationToken()
+        public async Task TestRewritingTaskWaitWithTimeSpanAndCancellationToken()
         {
             Assert.Equal(typeof(Microsoft.Coyote.Rewriting.Types.Threading.Tasks.Task),
                 GetCall(nameof(WaitWithTimeSpanAndCancellationToken), nameof(Task.Wait)).DeclaringType);

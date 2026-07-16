@@ -91,7 +91,7 @@ namespace Microsoft.Coyote.Actors.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestQuiescentNetwork()
+        public async Task TestQuiescentNetwork()
         {
             this.Test(async r =>
             {

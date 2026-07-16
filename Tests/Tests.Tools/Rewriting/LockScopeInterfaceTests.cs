@@ -6,6 +6,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Runtime.Loader;
+using System.Threading.Tasks;
 using Microsoft.Coyote.Logging;
 using Microsoft.Coyote.Runtime;
 using Mono.Cecil;
@@ -40,7 +41,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [InlineData(false, true, true)]
         [InlineData(true, false, true)]
         [InlineData(true, true, true)]
-        public void TestExternalScopeInterfaceIsRejected(bool explicitImplementation, bool inheritedInterface, bool isValueType)
+        public async Task TestExternalScopeInterfaceIsRejected(bool explicitImplementation, bool inheritedInterface, bool isValueType)
         {
             string directory = CreateScratchDirectory();
             try
@@ -72,7 +73,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [InlineData(false, true, true)]
         [InlineData(true, false, true)]
         [InlineData(true, true, true)]
-        public void TestRewrittenScopeInterfaceIsAccepted(bool explicitImplementation, bool inheritedInterface, bool isValueType)
+        public async Task TestRewrittenScopeInterfaceIsAccepted(bool explicitImplementation, bool inheritedInterface, bool isValueType)
         {
             string directory = CreateScratchDirectory();
             try
@@ -109,7 +110,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [InlineData(ScopeSignature.Ref, true)]
         [InlineData(ScopeSignature.Out, true)]
         [InlineData(ScopeSignature.RefReturn, true)]
-        public void TestScopeInterfaceSignatures(ScopeSignature signature, bool rewriteContract)
+        public async Task TestScopeInterfaceSignatures(ScopeSignature signature, bool rewriteContract)
         {
             foreach (bool explicitImplementation in new[] { false, true })
             {
@@ -144,7 +145,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [Theory(Timeout = 10000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestUnavailableUnrelatedInterface(bool inheritedInterface)
+        public async Task TestUnavailableUnrelatedInterface(bool inheritedInterface)
         {
             string directory = CreateScratchDirectory();
             try

@@ -124,7 +124,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
 #pragma warning restore CA1000 // Do not declare static members on generic types
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsAwaiter()
+        public async Task TestUncontrolledMethodReturnsAwaiter()
         {
             this.Test(async () =>
             {
@@ -133,7 +133,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsGenericAwaiter()
+        public async Task TestUncontrolledMethodReturnsGenericAwaiter()
         {
             this.Test(async () =>
             {
@@ -142,7 +142,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsAwaiterWithGenericArgument()
+        public async Task TestUncontrolledMethodReturnsAwaiterWithGenericArgument()
         {
             this.Test(async () =>
             {
@@ -151,7 +151,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsTask()
+        public async Task TestUncontrolledMethodReturnsTask()
         {
             this.Test(async () =>
             {
@@ -161,7 +161,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsTaskFromGenericClass()
+        public async Task TestUncontrolledMethodReturnsTaskFromGenericClass()
         {
             this.Test(async () =>
             {
@@ -171,7 +171,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsGenericTask()
+        public async Task TestUncontrolledMethodReturnsGenericTask()
         {
             this.Test(async () =>
             {
@@ -181,7 +181,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsGenericTaskArray()
+        public async Task TestUncontrolledMethodReturnsGenericTaskArray()
         {
             this.Test(async () =>
             {
@@ -191,7 +191,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsValueTupleTask()
+        public async Task TestUncontrolledMethodReturnsValueTupleTask()
         {
             this.Test(async () =>
             {
@@ -201,7 +201,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsGenericValueTupleTask()
+        public async Task TestUncontrolledMethodReturnsGenericValueTupleTask()
         {
             this.Test(async () =>
             {
@@ -211,7 +211,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsGenericNestedValueTupleTask()
+        public async Task TestUncontrolledMethodReturnsGenericNestedValueTupleTask()
         {
             this.Test(async () =>
             {
@@ -221,7 +221,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsGenericTaskFromGenericClass()
+        public async Task TestUncontrolledMethodReturnsGenericTaskFromGenericClass()
         {
             this.Test(async () =>
             {
@@ -231,7 +231,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsGenericArrayTaskFromGenericClass()
+        public async Task TestUncontrolledMethodReturnsGenericArrayTaskFromGenericClass()
         {
             this.Test(async () =>
             {
@@ -241,7 +241,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsGenericTaskFromGenericMethod()
+        public async Task TestUncontrolledMethodReturnsGenericTaskFromGenericMethod()
         {
             this.Test(async () =>
             {
@@ -251,7 +251,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsGenericValueTupleTaskFromGenericMethod()
+        public async Task TestUncontrolledMethodReturnsGenericValueTupleTaskFromGenericMethod()
         {
             this.Test(async () =>
             {
@@ -261,7 +261,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsGenericTaskFromGenericClassLargeStack()
+        public async Task TestUncontrolledMethodReturnsGenericTaskFromGenericClassLargeStack()
         {
             this.Test(async () =>
             {
@@ -281,7 +281,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         [InlineData(true, true)]
         [InlineData(false, false)]
         [InlineData(true, false)]
-        public void TestForeignValueTaskStoredInAsyncStateMachine(bool isGeneric, bool isCompleted)
+        public async Task TestForeignValueTaskStoredInAsyncStateMachine(bool isGeneric, bool isCompleted)
         {
             Func<Task> test = async () =>
             {
@@ -318,7 +318,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledValueTaskReferences()
+        public async Task TestUncontrolledValueTaskReferences()
         {
             this.Test(() =>
             {
@@ -341,7 +341,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             ref provider.GetGenericTask();
 
         [Fact(Timeout = 5000)]
-        public void TestControlledTaskReturnedByReference()
+        public async Task TestControlledTaskReturnedByReference()
         {
             this.Test(async () =>
             {
@@ -362,7 +362,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         [InlineData(false, true)]
         [InlineData(true, false)]
         [InlineData(true, true)]
-        public void TestUncontrolledPendingValueTask(bool isGeneric, bool isReference)
+        public async Task TestUncontrolledPendingValueTask(bool isGeneric, bool isReference)
         {
             this.TestWithError(() =>
             {
@@ -387,7 +387,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledValueTaskStoredOrReturned()
+        public async Task TestUncontrolledValueTaskStoredOrReturned()
         {
             this.Test(async () =>
             {
@@ -414,7 +414,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         private static ValueTask<T> ReadChannel<T>(ChannelReader<T> reader) => reader.ReadAsync();
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsValueTask()
+        public async Task TestUncontrolledMethodReturnsValueTask()
         {
             this.Test(async () =>
             {
@@ -424,7 +424,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsValueTaskFromGenericClass()
+        public async Task TestUncontrolledMethodReturnsValueTaskFromGenericClass()
         {
             this.Test(async () =>
             {
@@ -434,7 +434,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsGenericValueTask()
+        public async Task TestUncontrolledMethodReturnsGenericValueTask()
         {
             this.Test(async () =>
             {
@@ -444,7 +444,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsGenericValueTaskArray()
+        public async Task TestUncontrolledMethodReturnsGenericValueTaskArray()
         {
             this.Test(async () =>
             {
@@ -454,7 +454,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsGenericValueTaskFromGenericClass()
+        public async Task TestUncontrolledMethodReturnsGenericValueTaskFromGenericClass()
         {
             this.Test(async () =>
             {
@@ -464,7 +464,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsGenericArrayValueTaskFromGenericClass()
+        public async Task TestUncontrolledMethodReturnsGenericArrayValueTaskFromGenericClass()
         {
             this.Test(async () =>
             {
@@ -474,7 +474,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsGenericValueTaskFromGenericMethod()
+        public async Task TestUncontrolledMethodReturnsGenericValueTaskFromGenericMethod()
         {
             this.Test(async () =>
             {
@@ -484,7 +484,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestUncontrolledMethodReturnsGenericValueTaskFromGenericClassLargeStack()
+        public async Task TestUncontrolledMethodReturnsGenericValueTaskFromGenericClassLargeStack()
         {
             this.Test(async () =>
             {

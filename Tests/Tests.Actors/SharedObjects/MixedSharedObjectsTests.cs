@@ -97,7 +97,7 @@ namespace Microsoft.Coyote.Actors.Tests.SharedObjects
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestProductionSharedObjects()
+        public async Task TestProductionSharedObjects()
         {
             var runtime = RuntimeFactory.Create();
             var dictionary = SharedDictionary.Create<int, string>(runtime);

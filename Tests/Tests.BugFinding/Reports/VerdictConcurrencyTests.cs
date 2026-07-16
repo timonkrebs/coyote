@@ -6,6 +6,7 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.Serialization;
 using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Coyote.SystematicTesting;
 using Microsoft.Coyote.Testing;
 using Xunit;
@@ -15,7 +16,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
     public class VerdictConcurrencyTests
     {
         [Fact(Timeout = 10000)]
-        public void TestGetVerdictWaitsForConcurrentMerge()
+        public async Task TestGetVerdictWaitsForConcurrentMerge()
         {
             var configuration = Configuration.Create().WithTestingIterations(1);
             var report = new TestReport(configuration);
@@ -75,7 +76,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 10000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestRestoredReportPreservesVerdictAndTermination(bool deserializeDirectly)
+        public async Task TestRestoredReportPreservesVerdictAndTermination(bool deserializeDirectly)
         {
             var configuration = Configuration.Create().WithTestingIterations(1).WithStrictBoundCheckingEnabled();
             var original = new TestReport(configuration);

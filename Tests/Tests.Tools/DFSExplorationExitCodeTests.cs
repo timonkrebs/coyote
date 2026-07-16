@@ -4,6 +4,7 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Threading.Tasks;
 using Microsoft.Coyote.SystematicTesting;
 using Xunit;
 using Xunit.Abstractions;
@@ -26,7 +27,7 @@ namespace Microsoft.Coyote.Tools.Tests
         [InlineData(false, true, true, false, 2)]
         [InlineData(true, true, true, true, 3)]
         [InlineData(false, true, true, true, 3)]
-        public void TestExitCodeForExhaustionEvidence(bool exhausted, bool isStrict, bool hasBug,
+        public async Task TestExitCodeForExhaustionEvidence(bool exhausted, bool isStrict, bool hasBug,
             bool hasInternalError, int expectedExitCode)
         {
             var configuration = this.GetConfiguration().WithTestingIterations(100).WithStrictExplorationEnabled(isStrict);

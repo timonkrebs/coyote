@@ -1,3 +1,11 @@
+## vNext
+- Upgraded the `xunit` test framework from `v2.6.2` to `v2.9.3`. Newer xunit rejects the
+  `Timeout` property on synchronous test methods, so the 1,367 synchronous
+  `[Fact(Timeout = ...)]` and `[Theory(Timeout = ...)]` tests across the suites are now
+  `async Task`-shaped (their bodies still run the explorations synchronously, so `CS1998`
+  is suppressed in the test projects and the timeouts remain the best-effort guard they
+  were before, as xunit v2 cannot interrupt a synchronously running test).
+
 ## v1.8.0
 - Fixed normally completed replays with unconsumed trace steps being reported as successful.
 - Fixed fair paths completing exactly at the unfair step bound being counted as exceeding it,

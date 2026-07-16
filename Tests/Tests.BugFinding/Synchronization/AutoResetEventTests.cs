@@ -18,7 +18,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWaitSetReset()
+        public async Task TestWaitSetReset()
         {
             this.Test(() =>
             {
@@ -43,7 +43,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWaitAlreadySignaled()
+        public async Task TestWaitAlreadySignaled()
         {
             this.Test(() =>
             {
@@ -56,7 +56,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWaitDeadlock()
+        public async Task TestWaitDeadlock()
         {
             this.TestWithError(() =>
             {
@@ -71,7 +71,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestResetDeadlock()
+        public async Task TestResetDeadlock()
         {
             this.TestWithError(() =>
             {
@@ -95,7 +95,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWaitWithAllIndexesSet()
+        public async Task TestWaitWithAllIndexesSet()
         {
             this.Test(() =>
             {
@@ -160,7 +160,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWaitWithInnerIndexesSet()
+        public async Task TestWaitWithInnerIndexesSet()
         {
             this.Test(() =>
             {
@@ -212,7 +212,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestWaitWithAllIndexesReset()
+        public async Task TestWaitWithAllIndexesReset()
         {
             this.Test(() =>
             {
@@ -246,7 +246,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestMultiThreadedWait()
+        public async Task TestMultiThreadedWait()
         {
             this.Test(() =>
             {
@@ -274,7 +274,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestMultiThreadedWaitDeadlock()
+        public async Task TestMultiThreadedWaitDeadlock()
         {
             this.TestWithError(() =>
             {
@@ -311,7 +311,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitAll()
+        public async Task TestWaitAll()
         {
             this.Test(() =>
             {
@@ -346,7 +346,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 5000)]
-        public void TestWaitAny()
+        public async Task TestWaitAny()
         {
             this.Test(() =>
             {
@@ -377,7 +377,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestPingPong()
+        public async Task TestPingPong()
         {
             this.Test(() =>
             {

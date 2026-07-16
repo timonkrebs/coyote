@@ -24,7 +24,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestSimpleMonitor()
+        public async Task TestSimpleMonitor()
         {
             this.Test(async () =>
             {
@@ -37,7 +37,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestMonitorWithReentrancy1()
+        public async Task TestMonitorWithReentrancy1()
         {
             this.Test(() =>
             {
@@ -48,7 +48,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestMonitorWithReentrancy2()
+        public async Task TestMonitorWithReentrancy2()
         {
             this.Test(async () =>
             {
@@ -61,7 +61,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestMonitorWithReentrancy3()
+        public async Task TestMonitorWithReentrancy3()
         {
             this.Test(async () =>
             {
@@ -74,7 +74,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestMonitorWithInvalidSyncObject()
+        public async Task TestMonitorWithInvalidSyncObject()
         {
             this.TestWithException<ArgumentNullException>(() =>
             {
@@ -84,7 +84,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestMonitorWithInvalidWaitState()
+        public async Task TestMonitorWithInvalidWaitState()
         {
             this.TestWithException<SynchronizationLockException>(() =>
             {
@@ -99,7 +99,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestMonitorWithInvalidPulseState()
+        public async Task TestMonitorWithInvalidPulseState()
         {
             this.TestWithException<SynchronizationLockException>(() =>
             {
@@ -114,7 +114,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestMonitorWithInvalidPulseAllState()
+        public async Task TestMonitorWithInvalidPulseAllState()
         {
             this.TestWithException<SynchronizationLockException>(() =>
             {
@@ -129,7 +129,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestMonitorWithInvalidUsage()
+        public async Task TestMonitorWithInvalidUsage()
         {
             this.TestWithError(async () =>
             {
@@ -156,7 +156,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestMonitorWithConcurrentTryLock()
+        public async Task TestMonitorWithConcurrentTryLock()
         {
             this.Test(async () =>
             {
@@ -176,7 +176,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         [InlineData(3)]
         [InlineData(4)]
         [InlineData(5)]
-        public void TestMonitorTryEnterWithoutWaitingWithContention(int overload)
+        public async Task TestMonitorTryEnterWithoutWaitingWithContention(int overload)
         {
             this.Test(() =>
             {
@@ -219,7 +219,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         [InlineData(3)]
         [InlineData(4)]
         [InlineData(5)]
-        public void TestMonitorTryEnterWithoutWaitingWithReentrancy(int overload)
+        public async Task TestMonitorTryEnterWithoutWaitingWithReentrancy(int overload)
         {
             this.Test(() =>
             {
@@ -282,7 +282,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         [InlineData(1)]
         [InlineData(2)]
         [InlineData(3)]
-        public void TestMonitorTryEnterRejectsInvalidTimeoutBeforeAcquisition(int overload)
+        public async Task TestMonitorTryEnterRejectsInvalidTimeoutBeforeAcquisition(int overload)
         {
             this.Test(() =>
             {
@@ -316,7 +316,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         [InlineData(1)]
         [InlineData(2)]
         [InlineData(3)]
-        public void TestMonitorTryEnterPreservesArgumentValidationOrder(int overload)
+        public async Task TestMonitorTryEnterPreservesArgumentValidationOrder(int overload)
         {
             this.Test(() =>
             {
@@ -359,7 +359,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         [InlineData(1)]
         [InlineData(2)]
         [InlineData(3)]
-        public void TestMonitorTryEnterAcceptsValidTimeouts(int overload)
+        public async Task TestMonitorTryEnterAcceptsValidTimeouts(int overload)
         {
             this.Test(() =>
             {
@@ -374,7 +374,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestMonitorTryEnterRejectsInitiallyTakenFlag()
+        public async Task TestMonitorTryEnterRejectsInitiallyTakenFlag()
         {
             this.Test(() =>
             {
@@ -388,7 +388,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestMonitorTryEnterValidatesTimeSpanRange()
+        public async Task TestMonitorTryEnterValidatesTimeSpanRange()
         {
             this.Test(() =>
             {
@@ -426,7 +426,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         [InlineData(4, true)]
         [InlineData(5, false)]
         [InlineData(5, true)]
-        public void TestMonitorTryEnterRetriesAllowOwnerToRelease(int overload, bool checkLockAccessRaces)
+        public async Task TestMonitorTryEnterRetriesAllowOwnerToRelease(int overload, bool checkLockAccessRaces)
         {
             this.Test(() =>
             {
@@ -480,7 +480,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 5000)]
-        public void TestComplexMonitor()
+        public async Task TestComplexMonitor()
         {
             this.Test(async () =>
             {

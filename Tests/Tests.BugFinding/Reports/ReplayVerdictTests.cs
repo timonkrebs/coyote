@@ -30,7 +30,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [InlineData(100, false, 0)]
         [InlineData(100, true, 0)]
         [InlineData(100, true, 30)]
-        public void TestCompleteReplayUsesOnePath(int iterations, bool isStrict, int timeout)
+        public async Task TestCompleteReplayUsesOnePath(int iterations, bool isStrict, int timeout)
         {
             var configuration = this.GetConfiguration()
                 .WithTestingIterations((uint)iterations)
@@ -58,7 +58,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 10000)]
         [InlineData(1)]
         [InlineData(100)]
-        public void TestReplayCanContinueAfterRecordedPrefix(int iterations)
+        public async Task TestReplayCanContinueAfterRecordedPrefix(int iterations)
         {
             string trace = this.RecordTrace();
             int recordedSteps = JsonSerializer.Deserialize<TraceReport>(trace).Steps.Count;
@@ -81,7 +81,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestReplayCanStillReproduceBug()
+        public async Task TestReplayCanStillReproduceBug()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(100)
                 .WithReproducibleTrace(this.RecordTrace()), () => RunScenario(true));
@@ -94,7 +94,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestReplayRejectsUnconsumedTrace()
+        public async Task TestReplayRejectsUnconsumedTrace()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(100)
                 .WithReproducibleTrace(this.RecordTrace()), () => { });
@@ -108,7 +108,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 10000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestCheckpointPrefixMustBeConsumed(bool isConsumed)
+        public async Task TestCheckpointPrefixMustBeConsumed(bool isConsumed)
         {
             int iteration = 0;
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(2), () =>
@@ -138,7 +138,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestReplayRetainsIterationCheckAfterMidTraceMismatch()
+        public async Task TestReplayRetainsIterationCheckAfterMidTraceMismatch()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(100)
                 .WithReproducibleTrace(this.RecordTrace()), () =>
@@ -156,7 +156,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestTruncatedReplayRetainsIterationCheck()
+        public async Task TestTruncatedReplayRetainsIterationCheck()
         {
             var trace = JsonSerializer.Deserialize<TraceReport>(this.RecordTrace());
             trace.Settings.MaxFairSchedulingSteps = 1;
@@ -175,7 +175,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestStoppingReplayPreservesCancellationAfterCompletedPath()
+        public async Task TestStoppingReplayPreservesCancellationAfterCompletedPath()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(100)
                 .WithReproducibleTrace(this.RecordTrace()), () => RunScenario(false));
@@ -194,7 +194,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [Theory(Timeout = 10000)]
         [InlineData(false)]
         [InlineData(true)]
-        public void TestExplorationWithoutRecordedStepsRetainsIterationCheck(bool withEmptyTrace)
+        public async Task TestExplorationWithoutRecordedStepsRetainsIterationCheck(bool withEmptyTrace)
         {
             var configuration = this.GetConfiguration().WithTestingIterations(100);
             if (withEmptyTrace)
@@ -215,7 +215,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestInterruptedReplayFallbackRetainsIterationCheck()
+        public async Task TestInterruptedReplayFallbackRetainsIterationCheck()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(100)
                 .WithSystematicFuzzingFallbackEnabled(true).WithReproducibleTrace(this.RecordTrace()),
@@ -240,7 +240,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         [InlineData(false, true)]
         [InlineData(true, false)]
         [InlineData(true, true)]
-        public void TestMergedReplayDoesNotExemptOrdinaryExploration(bool ordinaryExhausted, bool replayFirst)
+        public async Task TestMergedReplayDoesNotExemptOrdinaryExploration(bool ordinaryExhausted, bool replayFirst)
         {
             using var replay = this.RunCompleteReplay();
             var configuration = this.GetConfiguration().WithTestingIterations(100);
@@ -268,7 +268,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestReplayMergeAndClonePreserveCompletionAndOtherReasons()
+        public async Task TestReplayMergeAndClonePreserveCompletionAndOtherReasons()
         {
             using var replay = this.RunCompleteReplay();
             using var anotherReplay = this.RunCompleteReplay();
@@ -288,7 +288,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         }
 
         [Fact(Timeout = 10000)]
-        public void TestLegacyReportDoesNotInventCompletedReplayEvidence()
+        public async Task TestLegacyReportDoesNotInventCompletedReplayEvidence()
         {
             using var replay = this.RunCompleteReplay();
             var serializer = new DataContractSerializer(typeof(TestReport));
