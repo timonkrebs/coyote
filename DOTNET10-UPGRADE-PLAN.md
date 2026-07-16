@@ -410,6 +410,13 @@ Items 1–5 carry the context gathered while executing the upgrade (#3, #4).
    `1.8.0` overrides them with direct `IdentityModel` `5.7.0` pins in the
    sample project. Port the sample to `Azure.Messaging.ServiceBus`, then
    remove the pins.
+   **Status: delivered.** The port is mechanical (`TopicClient` →
+   `ServiceBusSender`, `MessageReceiver` → `ServiceBusReceiver` owned by a
+   `ServiceBusClient`, `ManagementClient` → `ServiceBusAdministrationClient`,
+   `Message.Label` → `ServiceBusMessage.Subject`) and wire-compatible: `To`,
+   `ReplyTo` and the subject map to the same AMQP fields the old client
+   used. The `IdentityModel` pins are gone from the sample project along
+   with the retired package.
 6. Migrate `System.CommandLine` beta4 → stable 2.0 (breaking API changes).
 7. Replace `Microsoft.CodeAnalysis.FxCopAnalyzers` with NetAnalyzers.
    (Upstream's `1.8.0` already raised `LangVersion` for the `net10.0` and
