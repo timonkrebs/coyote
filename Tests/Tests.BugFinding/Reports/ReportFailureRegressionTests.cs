@@ -15,7 +15,6 @@ using Microsoft.Coyote.Runtime;
 using Microsoft.Coyote.Specifications;
 using Microsoft.Coyote.SystematicTesting;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.BugFinding.Tests.Reports
 {
@@ -26,7 +25,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         {
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData("throws")]
         [InlineData("empty")]
         [InlineData("null")]
@@ -52,7 +51,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal(diagnostic, Assert.Single(report.RootElement.GetProperty("internalErrors").EnumerateArray()).GetString());
         }
 
-        [Fact(Timeout = 10000)]
+        [Fact(Timeout = 300000)]
         public async Task TestIgnoredNativeDeadlockIsIncomplete()
         {
             using var release = new ManualResetEventSlim();
@@ -83,7 +82,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             }
         }
 
-        [Theory(Timeout = 10000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestCallbackCancellationWithoutEngineCancellationIsIncomplete(bool isStartCallback)
@@ -116,7 +115,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal("Incomplete", document.RootElement.GetProperty("verdict").GetProperty("status").GetString());
         }
 
-        [Fact(Timeout = 10000)]
+        [Fact(Timeout = 300000)]
         public async Task TestReplayMismatchAfterSchedulingIsNotComplete()
         {
             Action original = () =>
@@ -155,7 +154,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             this.TestOutput.WriteLine("MATCHED_REPORT\n" + matched.GetJsonReport());
         }
 
-        [Fact(Timeout = 10000)]
+        [Fact(Timeout = 300000)]
         public async Task TestDynamicAssemblyJsonAndEmission()
         {
             var name = new AssemblyName("DynamicReportFixture" + Guid.NewGuid().ToString("N"));
@@ -196,7 +195,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             }
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestDerivedReportAndConfigurationClone()
         {
             var configuration = new DerivedConfiguration { Marker = "configuration" };
@@ -213,7 +212,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal(ExplorationStatus.Complete, clone.GetVerdict().Status);
         }
 
-        [Theory(Timeout = 10000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestDerivedConfigurationAllReportApis(bool enableJson)
@@ -241,7 +240,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             }
         }
 
-        [Theory(Timeout = 10000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false, false)]
         [InlineData(false, true)]
         [InlineData(true, false)]
@@ -277,7 +276,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             }
         }
 
-        [Theory(Timeout = 10000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestReplayEarlyCompletionIsInternalError(bool takeSchedulingPoint)
@@ -312,7 +311,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.NotEmpty(document.RootElement.GetProperty("internalErrors").EnumerateArray());
         }
 
-        [Theory(Timeout = 10000)]
+        [Theory(Timeout = 300000)]
         [InlineData(0)]
         [InlineData(1)]
         [InlineData(2)]

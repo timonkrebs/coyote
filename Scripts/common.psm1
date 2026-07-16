@@ -63,11 +63,12 @@ function Invoke-DotnetTest([String]$dotnet, [String]$project, [String]$target, [
     }
 
     $command = "test $target -f $framework --no-build -v $verbosity --logger 'trx' --blame --blame-crash"
-    if ($framework -eq "net462") {
-        # The .NET Framework target only exists in 'TargetFrameworks' when
-        # BUILD_NET462 is set (see Common/build.props), so it must also be set
-        # when evaluating the project for 'dotnet test', otherwise the run
-        # silently executes zero tests.
+    if ($framework -eq "net472") {
+        # The .NET Framework target of the test projects only exists in
+        # 'TargetFrameworks' when BUILD_NET462 is set (it rides the same opt-in
+        # as the net462 target of the products, see Common/build.props), so it
+        # must also be set when evaluating the project for 'dotnet test',
+        # otherwise the run silently executes zero tests.
         $command = "$command /p:BUILD_NET462=yes"
     }
 

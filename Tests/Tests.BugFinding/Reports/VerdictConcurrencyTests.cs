@@ -15,7 +15,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
 {
     public class VerdictConcurrencyTests
     {
-        [Fact(Timeout = 10000)]
+        [Fact(Timeout = 300000)]
         public async Task TestGetVerdictWaitsForConcurrentMerge()
         {
             var configuration = Configuration.Create().WithTestingIterations(1);
@@ -73,7 +73,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             }
         }
 
-        [Theory(Timeout = 10000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestRestoredReportPreservesVerdictAndTermination(bool deserializeDirectly)

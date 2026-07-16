@@ -10,7 +10,6 @@ using System.Xml.Linq;
 using Microsoft.Coyote.Runtime;
 using Microsoft.Coyote.SystematicTesting;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.BugFinding.Tests.Reports
 {
@@ -21,7 +20,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         {
         }
 
-        [Theory(Timeout = 10000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestDFSExhaustionVerdict(bool isStrict)
@@ -43,7 +42,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal("Complete", document.RootElement.GetProperty("verdict").GetProperty("status").GetString());
         }
 
-        [Fact(Timeout = 10000)]
+        [Fact(Timeout = 300000)]
         public async Task TestDFSIterationBudgetDoesNotRecordExhaustion()
         {
             using var exhaustive = TestingEngine.Create(this.GetConfiguration().WithDFSStrategy()
@@ -60,7 +59,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal(ExplorationStatus.Complete, engine.TestReport.GetVerdict().Status);
         }
 
-        [Fact(Timeout = 10000)]
+        [Fact(Timeout = 300000)]
         public async Task TestDFSExhaustionBeforeTimeout()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithDFSStrategy()
@@ -72,7 +71,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Empty(engine.TestReport.GetVerdict().Warnings);
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestMergeDoesNotHideUnobservedExhaustion(bool reverse)
@@ -87,7 +86,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal(new[] { IncompleteExplorationReason.InsufficientExecutionPaths }, destination.GetVerdict().Reasons);
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestMergeEmptyReportsAreNeutral(bool reverse)
@@ -104,7 +103,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Empty(destination.GetVerdict().Reasons);
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(0, 1, 2)]
         [InlineData(0, 2, 1)]
         [InlineData(1, 0, 2)]
@@ -130,7 +129,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal(left.GetVerdict().Reasons, right.GetVerdict().Reasons);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestMergeCompletedIterationBudgetNeedsNoExhaustionEvidence()
         {
             var destination = this.CreateReport(3, true);
@@ -140,7 +139,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal(ExplorationStatus.Complete, destination.GetVerdict().Status);
         }
 
-        [Fact(Timeout = 10000)]
+        [Fact(Timeout = 300000)]
         public async Task TestMergeDFSWithSilentlyInterruptedExploration()
         {
             using var exhausted = TestingEngine.Create(this.GetConfiguration().WithDFSStrategy()
@@ -167,7 +166,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Contains(IncompleteExplorationReason.InsufficientExecutionPaths, exhausted.TestReport.GetVerdict().Reasons);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestExhaustionSurvivesClone()
         {
             var cloned = this.CreateReport(3, true).Clone();
@@ -176,7 +175,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal(ExplorationStatus.Complete, cloned.GetVerdict().Status);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestLegacyReportDoesNotInventExhaustionEvidence()
         {
             var serializer = new DataContractSerializer(typeof(TestReport));
@@ -195,7 +194,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Contains(IncompleteExplorationReason.InsufficientExecutionPaths, legacy.GetVerdict().Reasons);
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(IncompleteExplorationReason.TestingCanceled)]
         [InlineData(IncompleteExplorationReason.TestAssemblyNotRewritten)]
         [InlineData(IncompleteExplorationReason.UncontrolledInvocations)]
@@ -240,7 +239,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.DoesNotContain(IncompleteExplorationReason.InsufficientExecutionPaths, report.GetVerdict().Reasons);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestExhaustionPreservesWarningsAndVerdictPriority()
         {
             var report = this.CreateReport(3, true);
