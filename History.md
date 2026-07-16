@@ -15,6 +15,11 @@
   and the `coyote test` constructor injection typed against the v2 `xunit.abstractions`)
   is intentionally unchanged, and `$(TargetFramework)` in rewriting configurations now
   also resolves from `net472` assemblies.
+- Upgraded the `Microsoft.ApplicationInsights` dependency of the `Microsoft.Coyote.Test`
+  package from `v2.20.0` to `v2.23.0`, the version the xunit v3 dependency chain
+  references: on .NET Framework the generated binding redirects target that higher
+  version, so deploying the older assembly failed every `TestingEngine` construction on
+  `net472`.
 
 ## v1.8.0
 - Fixed normally completed replays with unconsumed trace steps being reported as successful.
