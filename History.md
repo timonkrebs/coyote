@@ -20,6 +20,10 @@
   references: on .NET Framework the generated binding redirects target that higher
   version, so deploying the older assembly failed every `TestingEngine` construction on
   `net472`.
+- Modernized the `CloudMessaging` sample's `Raft.Azure` host from the retired
+  `Microsoft.Azure.ServiceBus` package to `Azure.Messaging.ServiceBus` (`v7.20.2`), which
+  also removes the need for the `IdentityModel` pins that overrode the old package's
+  vulnerable transitive dependencies.
 
 ## v1.8.0
 - Fixed normally completed replays with unconsumed trace steps being reported as successful.
