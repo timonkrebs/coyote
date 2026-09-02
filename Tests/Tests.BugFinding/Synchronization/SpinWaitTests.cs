@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 
 using System.Threading.Tasks;
+using Microsoft.Coyote.Logging;
 using Xunit;
 using Interlocked = System.Threading.Interlocked;
 using SpinWait = System.Threading.SpinWait;
@@ -164,7 +165,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         public async Task TestSpinWaitStack()
         {
             var configuration = this.GetConfiguration().WithTestingIterations(100)
-                .WithAtomicOperationRaceCheckingEnabled(true);
+                .WithAtomicOperationRaceCheckingEnabled(true).WithVerbosityEnabled(VerbosityLevel.Info);
             this.Test(() =>
             {
                 var stack = new LockFreeStack<int>();
