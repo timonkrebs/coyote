@@ -52,7 +52,7 @@ $ilverify = "dotnet ilverify"
 
 # Publish a results table to the GitHub Actions job summary, if available.
 if ($env:GITHUB_STEP_SUMMARY) {
-    "### Coyote test results`n`n| Project | Framework | Total | Passed | Failed | Skipped |`n|---|---|---|---|---|---|" | `
+    "### Coyote test results`n`n| Project | Framework | Total | Passed | Failed | Skipped | Time |`n|---|---|---|---|---|---|---|" | `
         Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
 }
 
