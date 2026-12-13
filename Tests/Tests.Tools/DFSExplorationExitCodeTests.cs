@@ -49,6 +49,8 @@ namespace Microsoft.Coyote.Tools.Tests
             // The CLI does not expose DFS, so exercise the same exit-code helper used by its test command.
             var framework = new DirectoryInfo(AppContext.BaseDirectory).Name;
 #if NETFRAMEWORK
+            // The CLI has no net472 build, so the net472 tests use the net462 tool.
+            framework = "net462";
             const string cliAssembly = "coyote.exe";
 #else
             const string cliAssembly = "coyote.dll";

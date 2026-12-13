@@ -253,6 +253,8 @@ namespace Microsoft.Coyote.Tools.Tests
         {
             string framework = new DirectoryInfo(AppContext.BaseDirectory).Name;
 #if NETFRAMEWORK
+            // The CLI has no net472 build, so the net472 tests use the net462 tool.
+            framework = "net462";
             return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../bin", framework, "coyote.exe"));
 #else
             return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../bin", framework, "coyote.dll"));
