@@ -4,6 +4,7 @@
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Rewriting.Tests
 {
@@ -17,13 +18,13 @@ namespace Microsoft.Coyote.Rewriting.Tests
         private static TaskAwaiter GetTaskAwaiter(TaskAwaiter taskAwaiter) => taskAwaiter;
         private static TaskAwaiter<T> GetGenericTaskAwaiter<T>(TaskAwaiter<T> taskAwaiter) => taskAwaiter;
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskAwaiterInMethodSignature()
         {
             GetTaskAwaiter(default(TaskAwaiter));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingGenericTaskAwaiterInMethodSignature()
         {
             GetGenericTaskAwaiter<int>(default(TaskAwaiter<int>));

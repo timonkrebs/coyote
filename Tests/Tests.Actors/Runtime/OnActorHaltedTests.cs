@@ -3,6 +3,7 @@
 
 using System.Threading.Tasks;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Actors.Tests
 {
@@ -17,7 +18,7 @@ namespace Microsoft.Coyote.Actors.Tests
         {
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestOnActorHalted()
         {
             await this.RunAsync(async r =>

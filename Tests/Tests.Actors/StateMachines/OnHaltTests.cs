@@ -3,6 +3,7 @@
 
 using System.Threading.Tasks;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Actors.Tests.StateMachines
 {
@@ -50,7 +51,7 @@ namespace Microsoft.Coyote.Actors.Tests.StateMachines
             }
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestHaltCalled()
         {
             await this.RunAsync(async r =>
@@ -87,7 +88,7 @@ namespace Microsoft.Coyote.Actors.Tests.StateMachines
             }
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestReceiveOnHalt()
         {
             await this.RunAsync(async r =>
@@ -147,7 +148,7 @@ namespace Microsoft.Coyote.Actors.Tests.StateMachines
             }
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAPIsOnHalt()
         {
             await this.RunAsync(async r =>

@@ -4,6 +4,7 @@
 using System.Threading.Tasks;
 using Microsoft.Coyote.Specifications;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.BugFinding.Tests.Specifications
 {
@@ -32,7 +33,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Specifications
             }
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestSafetyMonitorInvocationInSynchronousTask()
         {
             this.TestWithError(async () =>
@@ -51,7 +52,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Specifications
             replay: true);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestSafetyMonitorInvocationInAsynchronousTask()
         {
             this.TestWithError(async () =>
@@ -70,7 +71,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Specifications
             replay: true);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestSafetyMonitorInvocationInParallelTask()
         {
             this.TestWithError(async () =>
@@ -86,7 +87,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Specifications
             replay: true);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestSafetyMonitorInvocationInParallelSynchronousTask()
         {
             this.TestWithError(async () =>
@@ -103,7 +104,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Specifications
             replay: true);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestSafetyMonitorInvocationInParallelAsynchronousTask()
         {
             this.TestWithError(async () =>
@@ -120,7 +121,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Specifications
             replay: true);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestSafetyMonitorInvocationInNestedParallelSynchronousTask()
         {
             this.TestWithError(async () =>

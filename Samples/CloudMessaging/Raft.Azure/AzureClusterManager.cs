@@ -1,9 +1,10 @@
-// Copyright (c) Microsoft Corporation.
+﻿// Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
 using System.Runtime.Serialization;
+using System.Text;
 using System.Threading.Tasks;
-using Azure.Messaging.ServiceBus;
+using Microsoft.Azure.ServiceBus;
 using Microsoft.Coyote.Actors;
 using Newtonsoft.Json;
 
@@ -14,89 +15,90 @@ namespace Microsoft.Coyote.Samples.CloudMessaging
         [DataContract]
         public class RegisterMessageBusEvent : Event
         {
-            public ServiceBusSender TopicSender;
+            public ITopicClient TopicClient;
         }
 
-        public ServiceBusSender TopicSender;
+        public ITopicClient TopicClient;
 
         protected override Task OnInitializeAsync(Event initialEvent)
         {
             var reg = initialEvent as RegisterMessageBusEvent;
-            this.TopicSender = reg.TopicSender;
+            this.TopicClient = reg.TopicClient;
             return base.OnInitializeAsync(initialEvent);
         }
 
         public override async Task BroadcastVoteRequestAsync(Event e)
         {
             var request = e as VoteRequestEvent;
-            ServiceBusMessage message = new ServiceBusMessage(JsonConvert.SerializeObject(request))
+            Message message = new Message(Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(request)))
             {
-                Subject = "VoteRequest",
+                Label = "VoteRequest",
                 ReplyTo = request.CandidateId
             };
 
-            await this.TopicSender.SendMessageAsync(message);
+            await this.TopicClient.SendAsync(message);
         }
 
         public override async Task SendVoteResponseAsync(Event e)
         {
             var response = e as VoteResponseEvent;
 
-            ServiceBusMessage message = new ServiceBusMessage(JsonConvert.SerializeObject(response))
+            Message message = new Message(Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(response)))
             {
-                Subject = "VoteResponse",
+                Label = "VoteResponse",
                 To = response.TargetId
             };
 
-            await this.TopicSender.SendMessageAsync(message);
+            await this.TopicClient.SendAsync(message);
         }
 
         public override async Task BroadcastClientRequestAsync(Event e)
         {
             var req = e as ClientRequestEvent;
-            ServiceBusMessage message = new ServiceBusMessage(JsonConvert.SerializeObject(req))
+            Message message = new Message(Encoding.UTF8.GetBytes(
+                JsonConvert.SerializeObject(req)))
             {
-                Subject = "ClientRequest"
+                Label = "ClientRequest"
             };
 
-            await this.TopicSender.SendMessageAsync(message);
+            await this.TopicClient.SendAsync(message);
         }
 
         public override async Task SendClientResponseAsync(Event e)
         {
             var response = e as ClientResponseEvent;
-            ServiceBusMessage message = new ServiceBusMessage(JsonConvert.SerializeObject(response))
+            Message message = new Message(Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(response)))
             {
-                Subject = "ClientResponse"
+                Label = "ClientResponse"
             };
 
-            await this.TopicSender.SendMessageAsync(message);
+            await this.TopicClient.SendAsync(message);
         }
 
         public override async Task SendAppendEntriesRequestAsync(Event e)
         {
             var request = e as AppendLogEntriesRequestEvent;
-            ServiceBusMessage message = new ServiceBusMessage(JsonConvert.SerializeObject(request))
+            Message message = new Message(Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(request)))
             {
-                Subject = "AppendEntriesRequest",
+                Label = "AppendEntriesRequest",
                 To = request.To,
                 ReplyTo = request.LeaderId
             };
 
-            await this.TopicSender.SendMessageAsync(message);
+            await this.TopicClient.SendAsync(message);
         }
 
         public override async Task SendAppendEntriesResponseAsync(Event e)
         {
             var response = e as AppendLogEntriesResponseEvent;
-            ServiceBusMessage message = new ServiceBusMessage(JsonConvert.SerializeObject(response))
+            Message message = new Message(Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(response)))
             {
-                Subject = "AppendEntriesResponse",
+                Label = "AppendEntriesResponse",
                 To = response.To,
                 ReplyTo = response.SenderId
             };
 
-            await this.TopicSender.SendMessageAsync(message);
+            await this.TopicClient.SendAsync(message);
         }
     }
 }

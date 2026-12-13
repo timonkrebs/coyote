@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Coyote.Specifications;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Runtime.Tests
 {
@@ -15,7 +16,7 @@ namespace Microsoft.Coyote.Runtime.Tests
         {
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestThreadOperationInstrumentation()
         {
             this.RunSystematicTest(() =>

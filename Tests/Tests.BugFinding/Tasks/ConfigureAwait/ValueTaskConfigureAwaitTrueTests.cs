@@ -4,6 +4,7 @@
 using System.Threading.Tasks;
 using Microsoft.Coyote.Specifications;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.BugFinding.Tests
 {
@@ -29,7 +30,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
 #if NET
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAwaitSynchronousValueTask()
         {
             this.Test(async () =>
@@ -41,7 +42,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(200));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAwaitSynchronousValueTaskFailure()
         {
             this.TestWithError(async () =>
@@ -56,7 +57,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 #endif
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAwaitAsynchronousValueTask()
         {
             this.Test(async () =>
@@ -68,7 +69,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(200));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAwaitAsynchronousValueTaskFailure()
         {
             this.TestWithError(async () =>
@@ -97,7 +98,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
 #if NET
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAwaitNestedSynchronousValueTask()
         {
             this.Test(async () =>
@@ -109,7 +110,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(200));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAwaitNestedSynchronousValueTaskFailure()
         {
             this.TestWithError(async () =>
@@ -124,7 +125,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 #endif
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAwaitNestedAsynchronousValueTask()
         {
             this.Test(async () =>
@@ -136,7 +137,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(200));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAwaitNestedAsynchronousValueTaskFailure()
         {
             this.TestWithError(async () =>
@@ -151,7 +152,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
 #if NET
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAwaitSynchronousValueTaskWithResult()
         {
             this.Test(async () =>
@@ -163,7 +164,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(200));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAwaitSynchronousValueTaskWithResultFailure()
         {
             this.TestWithError(async () =>
@@ -178,7 +179,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 #endif
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAwaitAsynchronousValueTaskWithResult()
         {
             this.Test(async () =>
@@ -190,7 +191,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(200));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAwaitAsynchronousValueTaskWithResultFailure()
         {
             this.TestWithError(async () =>
@@ -219,7 +220,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
 #if NET
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAwaitNestedSynchronousValueTaskWithResult()
         {
             this.Test(async () =>
@@ -231,7 +232,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(200));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAwaitNestedSynchronousValueTaskWithResultFailure()
         {
             this.TestWithError(async () =>
@@ -246,7 +247,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 #endif
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAwaitNestedAsynchronousValueTaskWithResult()
         {
             this.Test(async () =>
@@ -258,7 +259,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(200));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAwaitNestedAsynchronousValueTaskWithResultFailure()
         {
             this.TestWithError(async () =>

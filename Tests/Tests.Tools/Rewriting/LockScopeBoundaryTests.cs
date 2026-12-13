@@ -12,6 +12,7 @@ using Microsoft.Coyote.Runtime;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 using Xunit;
+using Xunit.Abstractions;
 using ScopeSignature = Microsoft.Coyote.Tools.Tests.LockScopeInterfaceTests.ScopeSignature;
 
 namespace Microsoft.Coyote.Tools.Tests
@@ -23,7 +24,7 @@ namespace Microsoft.Coyote.Tools.Tests
         {
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 10000)]
         [InlineData(ScopeSignature.Return, false)]
         [InlineData(ScopeSignature.Value, false)]
         [InlineData(ScopeSignature.Ref, false)]
@@ -62,7 +63,7 @@ namespace Microsoft.Coyote.Tools.Tests
             }
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 10000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestNativeBaseWithoutOverrideRemainsSupported(bool hideBaseMethod)
@@ -85,7 +86,7 @@ namespace Microsoft.Coyote.Tools.Tests
             }
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 10000)]
         [InlineData(ScopeSignature.Value, false)]
         [InlineData(ScopeSignature.Ref, false)]
         [InlineData(ScopeSignature.Out, false)]
@@ -114,7 +115,7 @@ namespace Microsoft.Coyote.Tools.Tests
             }
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 10000)]
         [InlineData(ScopeSignature.Return, false)]
         [InlineData(ScopeSignature.Value, false)]
         [InlineData(ScopeSignature.Ref, false)]
@@ -147,7 +148,7 @@ namespace Microsoft.Coyote.Tools.Tests
             }
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 10000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestScopeRefReturnCalls(bool rewriteContract)
@@ -170,7 +171,7 @@ namespace Microsoft.Coyote.Tools.Tests
             }
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 10000)]
         [InlineData(false, false)]
         [InlineData(false, true)]
         [InlineData(true, false)]
@@ -205,7 +206,7 @@ namespace Microsoft.Coyote.Tools.Tests
             }
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 10000)]
         [InlineData(Code.Ldfld, false)]
         [InlineData(Code.Ldflda, false)]
         [InlineData(Code.Stfld, false)]

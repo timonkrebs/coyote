@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Rewriting.Tests
 {
@@ -16,7 +17,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         {
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingUnsafeAccessorMethod()
         {
             // An extern method has no IL, so rewriting must leave it without a body, which the runtime requires.

@@ -5,6 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using Microsoft.Coyote.Actors.SharedObjects;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Actors.Tests.SharedObjects
 {
@@ -244,7 +245,7 @@ namespace Microsoft.Coyote.Actors.Tests.SharedObjects
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestProductionSharedDictionary1()
         {
             var runtime = RuntimeFactory.Create();
@@ -265,7 +266,7 @@ namespace Microsoft.Coyote.Actors.Tests.SharedObjects
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestProductionSharedDictionary2()
         {
             var runtime = RuntimeFactory.Create();
@@ -286,7 +287,7 @@ namespace Microsoft.Coyote.Actors.Tests.SharedObjects
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestProductionSharedDictionary3()
         {
             var runtime = RuntimeFactory.Create();
@@ -310,7 +311,7 @@ namespace Microsoft.Coyote.Actors.Tests.SharedObjects
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestProductionSharedDictionary4()
         {
             var runtime = RuntimeFactory.Create();
@@ -331,7 +332,7 @@ namespace Microsoft.Coyote.Actors.Tests.SharedObjects
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestProductionSharedDictionary5()
         {
             var runtime = RuntimeFactory.Create();

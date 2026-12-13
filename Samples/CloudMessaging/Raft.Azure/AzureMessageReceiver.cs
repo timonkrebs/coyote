@@ -1,10 +1,12 @@
-// Copyright (c) Microsoft Corporation.
+﻿// Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
 using System;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Azure.Messaging.ServiceBus;
+using Microsoft.Azure.ServiceBus;
+using Microsoft.Azure.ServiceBus.Core;
 using Microsoft.Coyote.Actors;
 using Microsoft.Coyote.Runtime;
 using Newtonsoft.Json;
@@ -17,14 +19,9 @@ namespace Microsoft.Coyote.Samples.CloudMessaging
     internal class AzureMessageReceiver
     {
         /// <summary>
-        /// The client that owns the connection to the Azure Service Bus.
-        /// </summary>
-        private readonly ServiceBusClient Client;
-
-        /// <summary>
         /// The receiver for receiving messages from the topic.
         /// </summary>
-        public ServiceBusReceiver SubscriptionReceiver;
+        public IMessageReceiver SubscriptionReceiver;
 
         /// <summary>
         /// Id of the local actor that owns this cluster manager.
@@ -51,9 +48,9 @@ namespace Microsoft.Coyote.Samples.CloudMessaging
             this.ActorRuntime = runtime;
             this.LocalActorId = actorId;
             this.LocalActorName = (actorId == null) ? "Client" : actorId.Name;
-            this.Client = new ServiceBusClient(connectionString);
-            this.SubscriptionReceiver = this.Client.CreateReceiver(topicName, subscriptionName,
-                new ServiceBusReceiverOptions { ReceiveMode = ServiceBusReceiveMode.ReceiveAndDelete });
+            this.SubscriptionReceiver = new MessageReceiver(connectionString,
+                EntityNameHelper.FormatSubscriptionPath(topicName, subscriptionName),
+                ReceiveMode.ReceiveAndDelete);
         }
 
         public async Task RunAsync(CancellationToken cancellationToken)
@@ -71,23 +68,23 @@ namespace Microsoft.Coyote.Samples.CloudMessaging
             while (!cancellationToken.IsCancellationRequested)
             {
                 // Receive the next message through Azure Service Bus.
-                ServiceBusReceivedMessage message = await this.SubscriptionReceiver.ReceiveMessageAsync(TimeSpan.FromMilliseconds(50));
+                Message message = await this.SubscriptionReceiver.ReceiveAsync(TimeSpan.FromMilliseconds(50));
 
                 // Now if the To field is empty then it is a broadcast (ClientRequest and VoteRequest)
                 // otherwise ignore the message if it was meant for someone else.
                 if (message != null && (string.IsNullOrEmpty(message.To) || message.To == this.LocalActorName))
                 {
                     Event e = default;
-                    string messageBody = message.Body.ToString();
-                    if (message.Subject == "ClientRequest")
+                    string messageBody = Encoding.UTF8.GetString(message.Body);
+                    if (message.Label == "ClientRequest")
                     {
                         e = JsonConvert.DeserializeObject<ClientRequestEvent>(messageBody);
                     }
-                    else if (message.Subject == "ClientResponse")
+                    else if (message.Label == "ClientResponse")
                     {
                         e = JsonConvert.DeserializeObject<ClientResponseEvent>(messageBody);
                     }
-                    else if (message.Subject == "VoteRequest")
+                    else if (message.Label == "VoteRequest")
                     {
                         var request = JsonConvert.DeserializeObject<VoteRequestEvent>(messageBody);
                         // do not broadcast back to ourselves!
@@ -96,15 +93,15 @@ namespace Microsoft.Coyote.Samples.CloudMessaging
                             e = request;
                         }
                     }
-                    else if (message.Subject == "VoteResponse")
+                    else if (message.Label == "VoteResponse")
                     {
                         e = JsonConvert.DeserializeObject<VoteResponseEvent>(messageBody);
                     }
-                    else if (message.Subject == "AppendEntriesRequest")
+                    else if (message.Label == "AppendEntriesRequest")
                     {
                         e = JsonConvert.DeserializeObject<AppendLogEntriesRequestEvent>(messageBody);
                     }
-                    else if (message.Subject == "AppendEntriesResponse")
+                    else if (message.Label == "AppendEntriesResponse")
                     {
                         e = JsonConvert.DeserializeObject<AppendLogEntriesResponseEvent>(messageBody);
                     }
@@ -128,7 +125,6 @@ namespace Microsoft.Coyote.Samples.CloudMessaging
             }
 
             await this.SubscriptionReceiver.CloseAsync();
-            await this.Client.DisposeAsync();
         }
     }
 }

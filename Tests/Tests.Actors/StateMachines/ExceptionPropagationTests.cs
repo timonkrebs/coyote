@@ -5,6 +5,7 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.Coyote.Runtime;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Actors.Tests
 {
@@ -71,7 +72,7 @@ namespace Microsoft.Coyote.Actors.Tests
             }
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAssertFailureNoEventHandler()
         {
             var runtime = RuntimeFactory.Create();
@@ -80,7 +81,7 @@ namespace Microsoft.Coyote.Actors.Tests
             await tcs.Task;
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestAssertFailureEventHandler()
         {
             await this.RunAsync(async r =>
@@ -107,7 +108,7 @@ namespace Microsoft.Coyote.Actors.Tests
             handleFailures: false);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestUnhandledExceptionEventHandler()
         {
             await this.RunAsync(async r =>

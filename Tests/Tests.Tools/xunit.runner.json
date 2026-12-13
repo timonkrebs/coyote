@@ -1,6 +1,7 @@
 ﻿{
   "parallelizeAssembly": false,
   "parallelizeTestCollections": false,
-  "diagnosticMessages": false,
-  "longRunningTestSeconds": 5
+  "diagnosticMessages": true,
+  "longRunningTestSeconds": 5,
+  "shadowCopy": false
 }

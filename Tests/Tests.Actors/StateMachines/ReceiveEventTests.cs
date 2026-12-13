@@ -4,6 +4,7 @@
 using System.Threading.Tasks;
 using Microsoft.Coyote.Actors.UnitTesting;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Actors.Tests.StateMachines
 {
@@ -86,7 +87,7 @@ namespace Microsoft.Coyote.Actors.Tests.StateMachines
             }
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestReceiveEventStatement()
         {
             var configuration = this.GetConfiguration();
@@ -100,7 +101,7 @@ namespace Microsoft.Coyote.Actors.Tests.StateMachines
             test.AssertInboxSize(0);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestMultipleReceiveEventStatements()
         {
             var configuration = this.GetConfiguration();
@@ -120,7 +121,7 @@ namespace Microsoft.Coyote.Actors.Tests.StateMachines
             test.AssertInboxSize(0);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestMultipleReceiveEventStatementsUnordered()
         {
             var configuration = this.GetConfiguration();
@@ -142,7 +143,7 @@ namespace Microsoft.Coyote.Actors.Tests.StateMachines
             test.AssertInboxSize(0);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestReceiveEventStatementWithMultipleTypes()
         {
             var configuration = this.GetConfiguration();
@@ -156,7 +157,7 @@ namespace Microsoft.Coyote.Actors.Tests.StateMachines
             test.AssertInboxSize(0);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestMultipleReceiveEventStatementsWithMultipleTypes()
         {
             var configuration = this.GetConfiguration();

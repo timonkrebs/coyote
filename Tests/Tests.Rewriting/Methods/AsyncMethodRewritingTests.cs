@@ -4,6 +4,7 @@
 using System;
 using System.Threading.Tasks;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Rewriting.Tests
 {
@@ -14,31 +15,31 @@ namespace Microsoft.Coyote.Rewriting.Tests
         {
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingAsyncMethod()
         {
             await Task.CompletedTask;
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingGenericAsyncMethod()
         {
             Assert.Equal(1, await InvokeGenericTaskAsync());
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingAsyncValueTaskMethod()
         {
             await InvokeValueTaskAsync();
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingGenericAsyncValueTaskMethod()
         {
             Assert.Equal(1, await InvokeGenericValueTaskAsync());
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestRewritingAsyncValueTaskException(bool isGeneric)

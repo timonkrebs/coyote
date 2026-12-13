@@ -3,6 +3,7 @@
 
 using System.Threading.Tasks;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Actors.BugFinding.Tests
 {
@@ -44,7 +45,7 @@ namespace Microsoft.Coyote.Actors.BugFinding.Tests
         {
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestGenericMachine1()
         {
             this.Test(r =>
@@ -53,7 +54,7 @@ namespace Microsoft.Coyote.Actors.BugFinding.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestGenericMachine2()
         {
             this.Test(r =>

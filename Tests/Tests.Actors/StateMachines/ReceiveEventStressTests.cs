@@ -2,8 +2,8 @@
 // Licensed under the MIT License.
 
 using System.Threading.Tasks;
-using Microsoft.Coyote.Logging;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Actors.Tests.StateMachines
 {
@@ -13,13 +13,6 @@ namespace Microsoft.Coyote.Actors.Tests.StateMachines
             : base(output)
         {
         }
-
-        /// <summary>
-        /// These stress tests exchange thousands of events; at debug verbosity each one logs
-        /// tens of megabytes, which dominates its runtime, so log at the informational level.
-        /// </summary>
-        protected override Configuration GetConfiguration() =>
-            base.GetConfiguration().WithVerbosityEnabled(VerbosityLevel.Info);
 
         internal class SetupTcsEvent : Event
         {
@@ -99,7 +92,7 @@ namespace Microsoft.Coyote.Actors.Tests.StateMachines
             }
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 20000)]
         public async Task TestReceiveEvent()
         {
             this.Test(async r =>
@@ -170,7 +163,7 @@ namespace Microsoft.Coyote.Actors.Tests.StateMachines
             }
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 20000)]
         public async Task TestReceiveEventAlternate()
         {
             this.Test(async r =>
@@ -233,7 +226,7 @@ namespace Microsoft.Coyote.Actors.Tests.StateMachines
             }
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 20000)]
         public async Task TestReceiveEventExchange()
         {
             this.Test(async r =>

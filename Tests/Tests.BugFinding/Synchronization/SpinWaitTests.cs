@@ -2,8 +2,8 @@
 // Licensed under the MIT License.
 
 using System.Threading.Tasks;
-using Microsoft.Coyote.Logging;
 using Xunit;
+using Xunit.Abstractions;
 using Interlocked = System.Threading.Interlocked;
 using SpinWait = System.Threading.SpinWait;
 using Thread = System.Threading.Thread;
@@ -18,7 +18,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
 #if NET
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestSpinCount()
         {
             this.Test(() =>
@@ -51,7 +51,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 #endif
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestSpinUntil()
         {
             this.Test(() =>
@@ -62,7 +62,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
 #if NET
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestSpinUntilMultithreaded()
         {
             this.Test(() =>
@@ -94,7 +94,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 #endif
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestSpinUntilDeadlock()
         {
             this.TestWithError(() =>
@@ -161,11 +161,11 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestSpinWaitStack()
         {
             var configuration = this.GetConfiguration().WithTestingIterations(100)
-                .WithAtomicOperationRaceCheckingEnabled(true).WithVerbosityEnabled(VerbosityLevel.Info);
+                .WithAtomicOperationRaceCheckingEnabled(true);
             this.Test(() =>
             {
                 var stack = new LockFreeStack<int>();

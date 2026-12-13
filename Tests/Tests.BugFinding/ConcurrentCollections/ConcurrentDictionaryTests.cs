@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using Microsoft.Coyote.Specifications;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.BugFinding.Tests.ConcurrentCollections
 {
@@ -16,7 +17,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.ConcurrentCollections
         {
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestConcurrentDictionaryProperties()
         {
             this.Test(() =>
@@ -34,7 +35,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.ConcurrentCollections
             configuration: this.GetConfiguration().WithTestingIterations(100));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestConcurrentDictionaryMethodsSubsetOne()
         {
             this.Test(() =>
@@ -74,7 +75,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.ConcurrentCollections
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestConcurrentDictionaryMethodsSubsetOneWithRaceCondition()
         {
             this.TestWithError(() =>
@@ -101,7 +102,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.ConcurrentCollections
             replay: true);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestConcurrentDictionaryMethodsSubsetTwo()
         {
             this.Test(() =>
@@ -136,7 +137,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.ConcurrentCollections
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestConcurrentDictionaryMethodsSubsetTwoWithRaceCondition()
         {
             this.TestWithError(() =>

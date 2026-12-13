@@ -11,6 +11,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Mono.Reflection;
 using Xunit;
+using Xunit.Abstractions;
 using CoyoteInterlocked = Microsoft.Coyote.Rewriting.Types.Threading.Interlocked;
 
 namespace Microsoft.Coyote.Rewriting.Tests
@@ -34,7 +35,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             Last = ulong.MaxValue
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingSmallIntegerAtomicOverloads()
         {
             IReadOnlyList<MethodInfo> calls = GetAtomicCalls(nameof(InvokeSmallIntegerOverloads));
@@ -49,7 +50,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             this.Test(InvokeSmallIntegerOverloads);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingExplicitGenericAtomicOverloads()
         {
             IReadOnlyList<MethodInfo> calls = GetAtomicCalls(nameof(InvokeExplicitGenericOverloads));

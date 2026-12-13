@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Coyote.Runtime;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.BugFinding.Tests.SystematicFuzzing
 {
@@ -24,7 +25,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.SystematicFuzzing
             return base.GetConfiguration().WithSystematicFuzzingEnabled();
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncWithLongTimeoutAndConcurrentCompletion()
         {
             // Fuzzing executes in real time, so a timeout that cannot expire during the test
@@ -44,7 +45,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.SystematicFuzzing
             configuration: this.GetConfiguration().WithTestingIterations(50));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncWithZeroTimeoutAndIncompleteTask()
         {
             this.Test(async () =>
@@ -58,7 +59,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.SystematicFuzzing
             configuration: this.GetConfiguration().WithTestingIterations(10));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncReturnsSourceResultWhenCanceledAfterSourceCompletes()
         {
             this.Test(async () =>

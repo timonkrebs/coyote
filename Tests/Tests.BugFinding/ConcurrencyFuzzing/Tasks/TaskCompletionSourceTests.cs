@@ -3,7 +3,7 @@
 
 #if NET
 using Microsoft.Coyote.Runtime;
-using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.BugFinding.Tests.SystematicFuzzing
 {

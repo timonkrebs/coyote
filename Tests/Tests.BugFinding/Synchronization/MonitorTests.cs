@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Microsoft.Coyote.Runtime;
 using Microsoft.Coyote.Specifications;
 using Xunit;
+using Xunit.Abstractions;
 
 using Monitor = System.Threading.Monitor;
 using SynchronizedBlock = Microsoft.Coyote.Rewriting.Types.Threading.Monitor.SynchronizedBlock;
@@ -22,7 +23,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         {
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestSimpleMonitor()
         {
             this.Test(async () =>
@@ -35,7 +36,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             this.GetConfiguration().WithTestingIterations(100));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestMonitorWithReentrancy1()
         {
             this.Test(() =>
@@ -46,7 +47,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             this.GetConfiguration().WithTestingIterations(100));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestMonitorWithReentrancy2()
         {
             this.Test(async () =>
@@ -59,7 +60,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             this.GetConfiguration().WithTestingIterations(100));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestMonitorWithReentrancy3()
         {
             this.Test(async () =>
@@ -72,7 +73,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             this.GetConfiguration().WithTestingIterations(100));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestMonitorWithInvalidSyncObject()
         {
             this.TestWithException<ArgumentNullException>(() =>
@@ -82,7 +83,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestMonitorWithInvalidWaitState()
         {
             this.TestWithException<SynchronizationLockException>(() =>
@@ -97,7 +98,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestMonitorWithInvalidPulseState()
         {
             this.TestWithException<SynchronizationLockException>(() =>
@@ -112,7 +113,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestMonitorWithInvalidPulseAllState()
         {
             this.TestWithException<SynchronizationLockException>(() =>
@@ -127,7 +128,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestMonitorWithInvalidUsage()
         {
             this.TestWithError(async () =>
@@ -154,7 +155,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestMonitorWithConcurrentTryLock()
         {
             this.Test(async () =>
@@ -168,7 +169,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
                 .WithLockAccessRaceCheckingEnabled().WithTestingIterations(100));
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(0)]
         [InlineData(1)]
         [InlineData(2)]
@@ -211,7 +212,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
                 .WithLockAccessRaceCheckingEnabled());
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(0)]
         [InlineData(1)]
         [InlineData(2)]
@@ -276,7 +277,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(0)]
         [InlineData(1)]
         [InlineData(2)]
@@ -310,7 +311,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(20));
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(0)]
         [InlineData(1)]
         [InlineData(2)]
@@ -353,7 +354,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             });
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(0)]
         [InlineData(1)]
         [InlineData(2)]
@@ -372,7 +373,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestMonitorTryEnterRejectsInitiallyTakenFlag()
         {
             this.Test(() =>
@@ -386,7 +387,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestMonitorTryEnterValidatesTimeSpanRange()
         {
             this.Test(() =>
@@ -412,7 +413,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             });
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(0, false)]
         [InlineData(0, true)]
         [InlineData(1, false)]
@@ -478,7 +479,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestComplexMonitor()
         {
             this.Test(async () =>

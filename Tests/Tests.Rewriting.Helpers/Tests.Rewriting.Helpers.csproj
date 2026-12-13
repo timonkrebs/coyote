@@ -5,8 +5,6 @@
     <RootNamespace>Microsoft.Coyote.Rewriting.Tests.Helpers</RootNamespace>
     <OutputPath>.\bin\</OutputPath>
     <NetStandard2Supported>false</NetStandard2Supported>
-    <Framework462Supported>false</Framework462Supported>
-    <Framework472Supported>true</Framework472Supported>
     <IsPackable>false</IsPackable>
     <NoWarn>$(NoWarn),1591</NoWarn>
   </PropertyGroup>

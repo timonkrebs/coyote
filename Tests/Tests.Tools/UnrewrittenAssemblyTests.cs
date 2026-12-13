@@ -12,6 +12,7 @@ using Microsoft.Coyote.Runtime;
 using Microsoft.Coyote.Specifications;
 using Microsoft.Coyote.SystematicTesting;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Tools.Tests
 {
@@ -22,7 +23,7 @@ namespace Microsoft.Coyote.Tools.Tests
         {
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestUnrewrittenEntryAssemblyVerdict(bool isStrict)
@@ -43,7 +44,7 @@ namespace Microsoft.Coyote.Tools.Tests
                 root.GetProperty("verdict").GetProperty("reasons").EnumerateArray().Select(element => element.GetString()));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestUnrewrittenVerdictSurvivesClone()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(1),
@@ -56,7 +57,7 @@ namespace Microsoft.Coyote.Tools.Tests
             Assert.Equal(1, clone.NumOfExploredFairPaths + clone.NumOfExploredUnfairPaths);
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestUnrewrittenVerdictSurvivesMerge(bool isUnrewrittenSource)
@@ -74,7 +75,7 @@ namespace Microsoft.Coyote.Tools.Tests
             Assert.Contains(IncompleteExplorationReason.TestAssemblyNotRewritten, destination.GetVerdict().Reasons);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestUnrewrittenAssemblyIsRecordedBeforeExecution()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(0),
@@ -86,7 +87,7 @@ namespace Microsoft.Coyote.Tools.Tests
             Assert.Contains(IncompleteExplorationReason.NoExecutionPaths, engine.TestReport.GetVerdict().Reasons);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestReportWithoutRewriteStateIsNeutral()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(1),
@@ -107,7 +108,7 @@ namespace Microsoft.Coyote.Tools.Tests
             Assert.Empty(legacyReport.GetVerdict().Reasons);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestUnrewrittenVerdictPreservesBugAndErrorPriority()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(1), () =>
@@ -125,7 +126,7 @@ namespace Microsoft.Coyote.Tools.Tests
             Assert.Equal("InternalError", document.RootElement.GetProperty("verdict").GetProperty("status").GetString());
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestUnrewrittenActorEntryAssemblyVerdict()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(1),

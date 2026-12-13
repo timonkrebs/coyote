@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.Coyote.Specifications;
 using Microsoft.Coyote.Tests.Common.Tasks;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.BugFinding.Tests
 {
@@ -23,7 +24,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         private static readonly TimeSpan RuntimeSupportedLargeTimeout = TimeSpan.FromDays(30);
         private static readonly TimeSpan InvalidTimeout = TimeSpan.FromMilliseconds(-2);
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncAcceptsRuntimeSupportedLargeTimeout()
         {
             using var uncontrolled = new CancellationTokenSource();
@@ -59,7 +60,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(1));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncWithAlreadyCanceledTokenAndIncompleteTask()
         {
             using var uncontrolled = new CancellationTokenSource();
@@ -102,7 +103,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(100));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncWithAlreadyCanceledTokenAndIncompleteGenericTask()
         {
             using var uncontrolled = new CancellationTokenSource();
@@ -144,7 +145,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(100));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncWithAlreadyCanceledTokenAndCompletedTask()
         {
             using var uncontrolled = new CancellationTokenSource();
@@ -185,7 +186,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(100));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncWithAlreadyCanceledTokenAndCompletedGenericTask()
         {
             using var uncontrolled = new CancellationTokenSource();
@@ -228,7 +229,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(100));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncTimesOutWithUncanceledToken()
         {
             using var uncontrolled = new CancellationTokenSource();
@@ -252,7 +253,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(100));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncValidatesTimeoutBeforeCancellation()
         {
             using var uncontrolled = new CancellationTokenSource();
@@ -279,7 +280,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(10));
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestWaitAsyncWithAsynchronousSourceContinuations(bool isGeneric)
@@ -307,7 +308,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
                 .WithSystematicFuzzingFallbackEnabled(false));
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(false, false)]
         [InlineData(false, true)]
         [InlineData(true, false)]
@@ -344,7 +345,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
                 .WithSystematicFuzzingFallbackEnabled(false));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncReturnsSourceResultWhenCanceledAfterSourceCompletes()
         {
             this.Test(async () =>
@@ -375,7 +376,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
                 .WithSystematicFuzzingFallbackEnabled(false));
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 10000)]
         [InlineData(false, WaitAsyncSourceEvent.Result, false)]
         [InlineData(false, WaitAsyncSourceEvent.Result, true)]
         [InlineData(false, WaitAsyncSourceEvent.Fault, false)]
@@ -421,7 +422,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             }
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncWithLongTimeoutAndControlledCompletion()
         {
             // A finite timeout must not be able to win a race against a controlled operation
@@ -438,7 +439,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(200));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncWithLongTimeoutAndControlledGenericCompletion()
         {
             this.Test(async () =>
@@ -453,7 +454,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(200));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncWithShortTimeoutAndControlledCompletion()
         {
             // The size of the timeout must not change the outcome during systematic testing.
@@ -465,7 +466,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(200));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncWithFiniteTimeoutAndControlledCancellation()
         {
             // Cancellation must still be able to terminate a wait with a finite timeout.
@@ -480,7 +481,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(100));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncWithZeroTimeoutAndIncompleteTask()
         {
             using var uncontrolled = new CancellationTokenSource();
@@ -517,7 +518,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(100));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncWithUncompletableTask()
         {
             // A wait that no controlled operation can complete is reported as a deadlock,
@@ -534,7 +535,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAsyncWithUncompletableGenericTaskAndCancellationToken()
         {
             this.TestWithError(async () =>

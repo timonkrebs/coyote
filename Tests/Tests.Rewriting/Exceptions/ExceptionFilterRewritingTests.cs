@@ -12,6 +12,7 @@ using Microsoft.Coyote.Runtime;
 using Microsoft.Coyote.Specifications;
 using Mono.Reflection;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Rewriting.Tests.Exceptions
 {
@@ -22,7 +23,7 @@ namespace Microsoft.Coyote.Rewriting.Tests.Exceptions
         {
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestThreadInterruptedExceptionRethrow()
         {
             this.Test(() =>
@@ -39,7 +40,7 @@ namespace Microsoft.Coyote.Rewriting.Tests.Exceptions
             configuration: this.GetConfiguration().WithTestingIterations(1));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestThreadInterruptedExceptionExplicitRethrow()
         {
             this.Test(() =>
@@ -58,7 +59,7 @@ namespace Microsoft.Coyote.Rewriting.Tests.Exceptions
             configuration: this.GetConfiguration().WithTestingIterations(1));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestThreadInterruptedExceptionDoubleRethrow()
         {
             this.Test(() =>
@@ -82,7 +83,7 @@ namespace Microsoft.Coyote.Rewriting.Tests.Exceptions
             configuration: this.GetConfiguration().WithTestingIterations(1));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestThreadInterruptedExceptionInEmptyCatchBlock()
         {
             this.Test(() =>
@@ -99,7 +100,7 @@ namespace Microsoft.Coyote.Rewriting.Tests.Exceptions
             configuration: this.GetConfiguration().WithTestingIterations(1));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestThreadInterruptedExceptionInDoubleEmptyCatchBlock()
         {
             this.Test(() =>
@@ -123,7 +124,7 @@ namespace Microsoft.Coyote.Rewriting.Tests.Exceptions
             configuration: this.GetConfiguration().WithTestingIterations(1));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestThreadInterruptedExceptionRethrowInEmptyCatchBlock()
         {
             this.Test(() =>
@@ -148,7 +149,7 @@ namespace Microsoft.Coyote.Rewriting.Tests.Exceptions
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestThreadInterruptedExceptionInNonEmptyCatchBlock()
         {
             this.Test(() =>
@@ -170,7 +171,7 @@ namespace Microsoft.Coyote.Rewriting.Tests.Exceptions
             configuration: this.GetConfiguration().WithTestingIterations(1).WithMaxSchedulingSteps(10));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestThreadInterruptedExceptionInNonEmptyCatchBlockAsync()
         {
             this.Test(async () =>
@@ -200,7 +201,7 @@ namespace Microsoft.Coyote.Rewriting.Tests.Exceptions
             }
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestThreadInterruptedExceptionInNonEmptyCatchBlockGenericAsync()
         {
             this.Test(async () =>

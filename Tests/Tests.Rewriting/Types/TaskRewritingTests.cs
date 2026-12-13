@@ -7,6 +7,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Rewriting.Tests
 {
@@ -17,85 +18,85 @@ namespace Microsoft.Coyote.Rewriting.Tests
         {
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskWhenAll()
         {
             await Task.WhenAll(Task.CompletedTask);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingGenericTaskWhenAll()
         {
             await Task.WhenAll(Task.FromResult(1));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskWhenAny()
         {
             await Task.WhenAny(Task.CompletedTask);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingGenericTaskWhenAny()
         {
             await Task.WhenAny(Task.FromResult(1));
         }
 
 #if NET10_0_OR_GREATER
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskWhenAllWithCompilerSelectedSpanOverload()
         {
             await Task.WhenAll(Task.CompletedTask, Task.CompletedTask);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskWhenAllWithSpan()
         {
             ReadOnlySpan<Task> tasks = new Task[] { Task.CompletedTask, Task.CompletedTask };
             await Task.WhenAll(tasks);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingGenericTaskWhenAllWithSpan()
         {
             ReadOnlySpan<Task<int>> tasks = new Task<int>[] { Task.FromResult(1), Task.FromResult(2) };
             await Task.WhenAll(tasks);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingGenericTaskWhenAllWithCompilerSelectedSpanOverload()
         {
             await Task.WhenAll(Task.FromResult(1), Task.FromResult(2));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskWhenAnyWithSpan()
         {
             ReadOnlySpan<Task> tasks = new Task[] { Task.CompletedTask, Task.CompletedTask };
             await Task.WhenAny(tasks);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingGenericTaskWhenAnyWithSpan()
         {
             ReadOnlySpan<Task<int>> tasks = new Task<int>[] { Task.FromResult(1), Task.FromResult(2) };
             await Task.WhenAny(tasks);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskWaitAllWithCompilerSelectedSpanOverload()
         {
             Task.WaitAll(Task.CompletedTask, Task.CompletedTask);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskWaitAllWithSpan()
         {
             ReadOnlySpan<Task> tasks = new Task[] { Task.CompletedTask, Task.CompletedTask };
             Task.WaitAll(tasks);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskWhenAllWithSpanSemantics()
         {
             this.Test(async () =>
@@ -109,7 +110,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskWhenAllWithSpanFailureSemantics()
         {
             this.Test(async () =>
@@ -129,7 +130,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskWhenAnyWithSpanSemantics()
         {
             this.Test(async () =>
@@ -150,7 +151,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskWaitAllWithSpanSemantics()
         {
             this.Test(() =>
@@ -168,7 +169,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskWhenEachOverloads()
         {
             Task[] tasks = new[] { Task.CompletedTask };
@@ -186,7 +187,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             _ = Task.WhenEach(genericTaskEnumerable);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskWhenEachCompletionOrder()
         {
             this.Test(async () =>
@@ -207,7 +208,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingGenericTaskWhenEachCompletionStates()
         {
             this.Test(async () =>
@@ -231,7 +232,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskWhenEachEmptyDuplicateAndEarlyStop()
         {
             this.Test(async () =>
@@ -263,7 +264,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskWhenEachArgumentValidation()
         {
             // Assert the same validation semantics with and without a controlled runtime.
@@ -295,7 +296,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskWaitAsyncTimeoutAndCancellation()
         {
             this.Test(async () =>
@@ -315,7 +316,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskDelayWithSystemTimeProvider()
         {
             this.Test(async () =>
@@ -325,7 +326,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingCustomTimeProviderIsExplicitlyUnsupported()
         {
             this.TestWithError(async () =>
@@ -335,7 +336,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             expectedError: "Custom time providers are not supported in systematic testing.");
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingWaitAsyncCustomTimeProviderIsExplicitlyUnsupported()
         {
             this.TestWithError(async () =>
@@ -346,7 +347,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             expectedError: "Custom time providers are not supported in systematic testing.");
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingTaskWaitAllWithEnumerable()
         {
             this.Test(() =>
@@ -361,7 +362,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         {
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestNet10CompilerCallsAreRewrittenToControlledSignatures()
         {
             string assemblyPath = typeof(TaskRewritingTests).Assembly.Location;

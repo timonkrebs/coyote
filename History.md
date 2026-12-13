@@ -5,29 +5,6 @@
   `async Task`-shaped (their bodies still run the explorations synchronously, so `CS1998`
   is suppressed in the test projects and the timeouts remain the best-effort guard they
   were before, as xunit v2 cannot interrupt a synchronously running test).
-- Migrated the test suites onwards to `xunit.v3` (`v3.2.2`, VS runner `v3.1.5`): the test
-  projects are executables now, as the v3 runner model requires, and their optional
-  .NET Framework target moved from `net462` to `net472` (v3's minimum; the shipped
-  packages keep their `net462` assets unchanged). Because v3 enforces `Timeout` in
-  wall-clock terms even for tests whose bodies run synchronously (v2 could not), the
-  per-test timeouts are raised to a uniform five minutes and act as a genuine hang guard
-  now. The `Microsoft.Coyote.Test` package's xunit integration (the `TestOutputLogger`
-  and the `coyote test` constructor injection typed against the v2 `xunit.abstractions`)
-  is intentionally unchanged, and `$(TargetFramework)` in rewriting configurations now
-  also resolves from `net472` assemblies.
-- Upgraded the `Microsoft.ApplicationInsights` dependency of the `Microsoft.Coyote.Test`
-  package from `v2.20.0` to `v2.23.0`, the version the xunit v3 dependency chain
-  references: on .NET Framework the generated binding redirects target that higher
-  version, so deploying the older assembly failed every `TestingEngine` construction on
-  `net472`.
-- Modernized the `CloudMessaging` sample's `Raft.Azure` host from the retired
-  `Microsoft.Azure.ServiceBus` package to `Azure.Messaging.ServiceBus` (`v7.20.2`), which
-  also removes the need for the `IdentityModel` pins that overrode the old package's
-  vulnerable transitive dependencies.
-- Upgraded `System.CommandLine` from the 2022 `v2.0.0-beta4` pin to the stable `v2.0.10`
-  release in the `coyote` command-line tool and the documentation generator. The
-  command-line surface (commands, options, validation messages and exit codes) is
-  unchanged.
 
 ## v1.8.0
 - Fixed normally completed replays with unconsumed trace steps being reported as successful.

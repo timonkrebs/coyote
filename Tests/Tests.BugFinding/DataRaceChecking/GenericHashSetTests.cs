@@ -4,6 +4,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.BugFinding.Tests.DataRaceChecking
 {
@@ -14,7 +15,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.DataRaceChecking
         {
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestGenericHashSetProperties()
         {
             this.Test(() =>
@@ -33,7 +34,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.DataRaceChecking
             configuration: this.GetConfiguration().WithTestingIterations(100));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestGenericHashSetWriteWriteDataRace()
         {
             this.TestWithError(async () =>
@@ -57,7 +58,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.DataRaceChecking
             replay: true);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestGenericHashSetReadWriteDataRace()
         {
             this.TestWithError(async () =>

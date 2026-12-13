@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Microsoft.Coyote.Specifications;
 using Microsoft.Coyote.Tests.Common.Tasks;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.BugFinding.Tests
 {
@@ -32,7 +33,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAllWithTwoSynchronousTasks()
         {
             this.TestWithError(() =>
@@ -49,7 +50,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAllWithTwoAsynchronousTasks()
         {
             this.TestWithError(() =>
@@ -66,7 +67,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAllWithTwoParallelTasks()
         {
             this.TestWithError(() =>
@@ -92,7 +93,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAllWithTwoSynchronousTaskWithResults()
         {
             this.TestWithError(() =>
@@ -110,7 +111,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAllWithTwoAsynchronousTaskWithResults()
         {
             this.TestWithError(() =>
@@ -127,7 +128,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAllWithTwoParallelSynchronousTaskWithResults()
         {
             this.TestWithError(() =>
@@ -156,7 +157,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAllWithTwoParallelAsynchronousTaskWithResults()
         {
             this.TestWithError(() =>
@@ -183,7 +184,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAllDeadlock()
         {
             this.TestWithError(async () =>
@@ -202,7 +203,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAllWithResultsAndDeadlock()
         {
             this.TestWithError(async () =>
@@ -221,7 +222,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAllWithExceptionThrown()
         {
             this.TestWithException<InvalidOperationException>(() =>
@@ -251,7 +252,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
 #if NET10_0_OR_GREATER
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestWaitAllEnumerableWithAlreadyCanceledToken()
         {
             this.TestWithException<OperationCanceledException>(() =>
@@ -266,7 +267,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
 #endif
 
 #if NET
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 10000)]
         [InlineData(false)]
 #if NET10_0_OR_GREATER
         [InlineData(true)]
@@ -315,7 +316,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
                 .WithSystematicFuzzingFallbackEnabled(false));
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 15000)]
         [InlineData(false, WaitAsyncSourceEvent.Result, false)]
         [InlineData(false, WaitAsyncSourceEvent.Result, true)]
         [InlineData(false, WaitAsyncSourceEvent.Fault, false)]
@@ -387,7 +388,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
                 .WithSystematicFuzzingFallbackEnabled(false));
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(false)]
 #if NET10_0_OR_GREATER
         [InlineData(true)]
@@ -415,7 +416,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(10));
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(false)]
 #if NET10_0_OR_GREATER
         [InlineData(true)]
@@ -433,7 +434,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(100));
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(false)]
 #if NET10_0_OR_GREATER
         [InlineData(true)]

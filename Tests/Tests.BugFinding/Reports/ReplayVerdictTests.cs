@@ -13,6 +13,7 @@ using Microsoft.Coyote.Specifications;
 using Microsoft.Coyote.SystematicTesting;
 using Microsoft.Coyote.Tests.Common.Tasks;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.BugFinding.Tests.Reports
 {
@@ -23,7 +24,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         {
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 10000)]
         [InlineData(1, false, 0)]
         [InlineData(2, true, 0)]
         [InlineData(100, false, 0)]
@@ -54,7 +55,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal(isStrict, root.GetProperty("settings").GetProperty("isStrictExplorationEnabled").GetBoolean());
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 10000)]
         [InlineData(1)]
         [InlineData(100)]
         public async Task TestReplayCanContinueAfterRecordedPrefix(int iterations)
@@ -79,7 +80,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Empty(verdict.Reasons);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 10000)]
         public async Task TestReplayCanStillReproduceBug()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(100)
@@ -92,7 +93,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal(ExplorationStatus.BugFound, engine.TestReport.GetVerdict().Status);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 10000)]
         public async Task TestReplayRejectsUnconsumedTrace()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(100)
@@ -104,7 +105,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Contains(IncompleteExplorationReason.InsufficientExecutionPaths, engine.TestReport.GetVerdict().Reasons);
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 10000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestCheckpointPrefixMustBeConsumed(bool isConsumed)
@@ -136,7 +137,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             }
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 10000)]
         public async Task TestReplayRetainsIterationCheckAfterMidTraceMismatch()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(100)
@@ -154,7 +155,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Contains(IncompleteExplorationReason.InsufficientExecutionPaths, verdict.Reasons);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 10000)]
         public async Task TestTruncatedReplayRetainsIterationCheck()
         {
             var trace = JsonSerializer.Deserialize<TraceReport>(this.RecordTrace());
@@ -173,7 +174,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Contains(IncompleteExplorationReason.InsufficientExecutionPaths, verdict.Reasons);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 10000)]
         public async Task TestStoppingReplayPreservesCancellationAfterCompletedPath()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(100)
@@ -190,7 +191,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal(new[] { IncompleteExplorationReason.TestingCanceled }, verdict.Reasons);
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 10000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestExplorationWithoutRecordedStepsRetainsIterationCheck(bool withEmptyTrace)
@@ -213,7 +214,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Contains(IncompleteExplorationReason.InsufficientExecutionPaths, engine.TestReport.GetVerdict().Reasons);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 10000)]
         public async Task TestInterruptedReplayFallbackRetainsIterationCheck()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(100)
@@ -234,7 +235,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Contains(IncompleteExplorationReason.InsufficientExecutionPaths, engine.TestReport.GetVerdict().Reasons);
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 10000)]
         [InlineData(false, false)]
         [InlineData(false, true)]
         [InlineData(true, false)]
@@ -266,7 +267,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Contains(IncompleteExplorationReason.InsufficientExecutionPaths, destination.GetVerdict().Reasons);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 10000)]
         public async Task TestReplayMergeAndClonePreserveCompletionAndOtherReasons()
         {
             using var replay = this.RunCompleteReplay();
@@ -286,7 +287,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal(new[] { IncompleteExplorationReason.TestingCanceled }, verdict.Reasons);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 10000)]
         public async Task TestLegacyReportDoesNotInventCompletedReplayEvidence()
         {
             using var replay = this.RunCompleteReplay();

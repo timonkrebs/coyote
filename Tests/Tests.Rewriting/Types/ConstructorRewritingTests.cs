@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Rewriting.Tests
 {
@@ -18,7 +19,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingGenericClassConstructor()
         {
             var box = new Box<TaskAwaiter>(Task.CompletedTask.GetAwaiter());
@@ -28,7 +29,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingGenericStructConstructor()
         {
             var value = CreateValue(Task.CompletedTask.GetAwaiter());
@@ -37,7 +38,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingGenericDelegateConstructor()
         {
             Func<TaskAwaiter> getAwaiter = GetAwaiter;
@@ -46,7 +47,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             awaiter.GetResult();
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingConstructorToStaticFactory()
         {
             using var semaphore = new SemaphoreSlim(1, 2);

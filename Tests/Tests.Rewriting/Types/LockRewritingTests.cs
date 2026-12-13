@@ -11,6 +11,7 @@ using Microsoft.Coyote.Runtime;
 using Microsoft.Coyote.Specifications;
 using Microsoft.Coyote.Tests.Common.Threading;
 using Xunit;
+using Xunit.Abstractions;
 using Monitor = System.Threading.Monitor;
 
 #pragma warning disable CS9216 // Intentionally exercise the object's monitor independently of Lock.
@@ -25,7 +26,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         {
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(false, false)]
         [InlineData(false, true)]
         [InlineData(true, false)]
@@ -51,7 +52,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             Assert.False(invoked);
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestRewritingExternalLockScopeFallsBackToFuzzing(bool allowPartialControl)
@@ -79,7 +80,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             Assert.True(completed > 0);
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestRewritingExternalLockScopePreservesNativeDisposal(bool isInstanceCall)
@@ -114,7 +115,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             Assert.False(gate.IsHeldByCurrentThread);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingExternalLockScopeOnUnusedPathDoesNotFail()
         {
             bool useExternal = false;
@@ -131,7 +132,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingConstrainedExternalLockScopePreservesNativeDisposal()
         {
             var gate = new Lock();
@@ -146,7 +147,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             Assert.False(gate.IsHeldByCurrentThread);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingConstrainedExternalLockScopeIsRejectedBeforeInvocation()
         {
             bool invoked = false;
@@ -165,7 +166,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             Assert.False(invoked);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingConstrainedExternalLockScopeFallsBackToFuzzing()
         {
             int completed = 0;
@@ -195,7 +196,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             }
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestRewritingLockDelegatesShareOwnershipWithDirectCalls(bool isControlled)
@@ -265,7 +266,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             }
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestRewritingLockDelegatesContendWithDirectCalls(bool useTryEnter)
@@ -323,7 +324,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             Assert.Contains(2, winners);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingNullLockDelegateCreationThrowsArgumentException()
         {
             this.Test(() =>
@@ -352,7 +353,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingLockMutualExclusion()
         {
             this.Test(() =>
@@ -366,7 +367,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             configuration: this.GetConfiguration().WithTestingIterations(100));
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestRewritingLockAndMonitorOwnershipIsIndependent(bool monitorHeld)
@@ -412,7 +413,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestRewritingLockAndMonitorCanBeHeldByDifferentOperations(bool monitorHeld)
@@ -459,7 +460,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             configuration: this.GetConfiguration().WithTestingIterations(100));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingLockLoweringUsesControlledEnterScope()
         {
             string assemblyPath = typeof(LockRewritingTests).Assembly.Location;
@@ -472,7 +473,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
                 diff);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingNestedLockStatement()
         {
             this.Test(() =>
@@ -493,7 +494,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingLockScopeReleaseOnException()
         {
             this.Test(() =>
@@ -514,7 +515,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingNullLockReceiversThrowNullReferenceException()
         {
             this.Test(() =>
@@ -532,7 +533,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingDefaultAndCopiedLockScope()
         {
             this.Test(() =>
@@ -557,7 +558,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingLockTryEnterVariants()
         {
             this.Test(() =>
@@ -580,7 +581,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             });
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingLockFiniteTimeoutIsExplicitlyUnsupported()
         {
             this.TestWithError(() =>
@@ -608,7 +609,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             expectedError: "Invoking 'Lock.TryEnter' with a finite timeout is not supported in systematic testing.");
         }
 
-        [Theory(Timeout = 300000)]
+        [Theory(Timeout = 5000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestRewritingLockTryEnterRetries(bool checkLockAccessRaces)
@@ -625,7 +626,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
                 .WithLockAccessRaceCheckingEnabled(checkLockAccessRaces).WithTestingIterations(100));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingLockContentionExploresBothAcquisitionOrders()
         {
             var winners = new HashSet<int>();
@@ -668,7 +669,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             Assert.Contains(2, winners);
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingLockDeadlockDetection()
         {
             this.TestWithError(() =>
@@ -703,7 +704,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             errorChecker: (e) => Assert.StartsWith("Deadlock detected.", e));
         }
 
-        [Fact(Timeout = 300000)]
+        [Fact(Timeout = 5000)]
         public async Task TestRewritingLockNonOwnerExit()
         {
             this.TestWithException<SynchronizationLockException>(async () =>
