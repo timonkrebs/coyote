@@ -103,34 +103,21 @@ function Invoke-DotnetTest([String]$dotnet, [String]$project, [String]$target, [
         exit 1
     }
 
-    $elapsed = (Get-Date) - $start_time
-    $elapsed_text = if ($elapsed.TotalMinutes -ge 1) { "{0:N1} min" -f $elapsed.TotalMinutes } else { "{0:N0} s" -f $elapsed.TotalSeconds }
     $trx = $results | Sort-Object LastWriteTime | Select-Object -Last 1
     $counters = Get-TestResultCounters -path $trx.FullName
     if ($null -eq $counters) {
         Write-Comment -prefix "....." -text "Unable to parse the test counters from '$($trx.Name)'." -color "yellow"
     } else {
-        Write-Comment -prefix "....." -text "Executed $($counters.executed) tests in ${elapsed_text}: $($counters.passed) passed, $($counters.failed) failed" -color "green"
+        Write-Comment -prefix "....." -text "Executed $($counters.executed) tests: $($counters.passed) passed, $($counters.failed) failed" -color "green"
         foreach ($failed_test in $counters.failedTests) {
             Write-Comment -prefix "....." -text "Failed: $failed_test" -color "red"
         }
 
-        # Report the slowest tests so a slow CI leg can be attributed without
-        # digging through the (very verbose) test log.
-        foreach ($slow_test in $counters.slowestTests) {
-            Write-Comment -prefix "....." -text ("Slowest: {0:N1}s {1}" -f $slow_test.Seconds, $slow_test.Name)
-        }
-
         if ($env:GITHUB_STEP_SUMMARY) {
-            "| $project | $framework | $($counters.total) | $($counters.passed) | $($counters.failed) | $($counters.notExecuted) | $elapsed_text |" | `
+            "| $project | $framework | $($counters.total) | $($counters.passed) | $($counters.failed) | $($counters.notExecuted) |" | `
                 Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
             foreach ($failed_test in $counters.failedTests) {
-                "| ``$failed_test`` | $framework | failed | | | | |" | `
-                    Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
-            }
-
-            foreach ($slow_test in $counters.slowestTests) {
-                ("| &nbsp;&nbsp;slowest: ``{0}`` | {1} | | | | | {2:N1} s |" -f $slow_test.Name, $framework, $slow_test.Seconds) | `
+                "| ``$failed_test`` | $framework | failed | | | |" | `
                     Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
             }
         }
@@ -148,7 +135,6 @@ function Invoke-DotnetTest([String]$dotnet, [String]$project, [String]$target, [
 function Get-TestResultCounters([String]$path) {
     $counters = $null
     $failed_tests = @()
-    $durations = [System.Collections.Generic.List[object]]::new()
     try {
         $reader = [System.Xml.XmlReader]::Create($path)
         try {
@@ -159,18 +145,9 @@ function Get-TestResultCounters([String]$path) {
 
                 if ($reader.LocalName -eq "UnitTestResult") {
                     # The result elements precede the summary, so collect the
-                    # failed test names and the durations in the same
-                    # forward-only pass.
-                    $test_name = $reader.GetAttribute("testName")
+                    # failed test names in the same forward-only pass.
                     if ($reader.GetAttribute("outcome") -eq "Failed") {
-                        $failed_tests += $test_name
-                    }
-
-                    $duration = $reader.GetAttribute("duration")
-                    if ($duration) {
-                        $seconds = [TimeSpan]::Parse($duration, [System.Globalization.CultureInfo]::InvariantCulture).TotalSeconds
-                        $short_name = $test_name -replace '^Microsoft\.Coyote\.', ''
-                        $durations.Add([pscustomobject]@{ Name = $short_name; Seconds = $seconds })
+                        $failed_tests += $reader.GetAttribute("testName")
                     }
                 } elseif ($reader.LocalName -eq "Counters") {
                     $counters = @{
@@ -180,7 +157,6 @@ function Get-TestResultCounters([String]$path) {
                         failed = $reader.GetAttribute("failed")
                         notExecuted = $reader.GetAttribute("notExecuted")
                         failedTests = $failed_tests
-                        slowestTests = @($durations | Sort-Object Seconds -Descending | Select-Object -First 5)
                     }
                     break
                 }

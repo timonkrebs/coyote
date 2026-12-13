@@ -4,7 +4,6 @@
 using System;
 using System.Threading.Tasks;
 using Microsoft.Coyote.Actors.Timers;
-using Microsoft.Coyote.Logging;
 using Microsoft.Coyote.Specifications;
 using Xunit;
 
@@ -65,7 +64,7 @@ namespace Microsoft.Coyote.Actors.BugFinding.Tests
                 r.CreateActor(typeof(Client));
             },
             configuration: this.GetConfiguration().WithMaxSchedulingSteps(300).WithTestingIterations(1000).
-                WithLivenessTemperatureThreshold(150).WithTimeoutDelay(1).WithVerbosityEnabled(VerbosityLevel.Info));
+                WithLivenessTemperatureThreshold(150).WithTimeoutDelay(1));
         }
     }
 }

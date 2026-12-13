@@ -418,22 +418,6 @@ Items 1–5 carry the context gathered while executing the upgrade (#3, #4).
    used. The `IdentityModel` pins are gone from the sample project along
    with the retired package.
 6. Migrate `System.CommandLine` beta4 → stable 2.0 (breaking API changes).
-   **Status: delivered** (`2.0.10` across the `coyote` CLI, its tool wrapper
-   and `GenDoc`). The GA API replaced the builder pipeline with
-   `ParserConfiguration` + `RootCommand.Parse(...)`, `SetHandler`/
-   `InvocationContext` with `SetAction(parseResult => ...)` (actions resolve
-   at invoke time, so the parse-first-attach-handlers-later flow survives),
-   `AddValidator`/`ErrorMessage` with `Validators`/`AddError`,
-   `AddGlobalOption` with `Option.Recursive`, and prefixed option names
-   (`Option.Name` is now `--verbosity`), which the parser normalizes to keep
-   its prefix-less lookup tables. Help and version requests now materialize
-   as parse-time actions and are handled explicitly — including preserving
-   the historical nonzero exit code for `--version`. One behavioral trap
-   caught empirically: a bare `-v` (zero-or-one arity) now yields the
-   option's default value rather than `null`, so the documented
-   "skipping the level means info" behavior keys off the token count. The
-   IL-diff logs the migrated CLI produces are byte-identical to before, so
-   the CI rewriting baselines are unaffected.
 7. Replace `Microsoft.CodeAnalysis.FxCopAnalyzers` with NetAnalyzers.
    (Upstream's `1.8.0` already raised `LangVersion` for the `net10.0` and
    `net11.0` targets.)
