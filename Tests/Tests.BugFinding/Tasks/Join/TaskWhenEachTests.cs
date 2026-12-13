@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+﻿// Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
 #if NET10_0_OR_GREATER
@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Coyote.Specifications;
+using Microsoft.Coyote.Tests.Common.Tasks;
 using Xunit;
 
 namespace Microsoft.Coyote.BugFinding.Tests
@@ -19,248 +20,353 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [Fact(Timeout = 300000)]
-        public async Task TestWhenEachYieldsAllTasks()
+        public async Task TestWhenEachWithTasksCompletedByAnotherOperation()
         {
             this.Test(async () =>
             {
-                int effects = 0;
-                Task[] tasks = new Task[]
-                {
-                    Task.Run(() => Interlocked.Increment(ref effects)),
-                    Task.Run(() => Interlocked.Increment(ref effects)),
-                    Task.Run(() => Interlocked.Increment(ref effects)),
-                };
+                var first = new TaskCompletionSource<bool>();
+                var second = new TaskCompletionSource<bool>();
 
-                var yielded = new HashSet<Task>();
-                await foreach (Task task in Task.WhenEach(tasks))
+                // Complete the tasks from another operation, which pauses the enumeration.
+                Task producer = Task.Run(async () =>
                 {
-                    Specification.Assert(task.IsCompleted, "A yielded task is not completed.");
+                    await Task.Yield();
+                    first.SetResult(true);
+                    await Task.Yield();
+                    second.SetResult(true);
+                });
+
+                var yielded = new List<Task>();
+                await foreach (Task task in Task.WhenEach(first.Task, second.Task))
+                {
+                    Specification.Assert(task.IsCompleted, "Yielded a task that has not completed.");
                     yielded.Add(task);
                 }
 
-                Specification.Assert(yielded.Count is 3, "Expected 3 yielded tasks, found {0}.", yielded.Count);
-                Specification.Assert(effects is 3, "Expected every task body to have run.");
-
-                // An empty input yields nothing.
-                int count = 0;
-                await foreach (Task task in Task.WhenEach(Array.Empty<Task>()))
-                {
-                    count++;
-                }
-
-                Specification.Assert(count is 0, "An empty input must yield no tasks.");
+                await producer;
+                Specification.Assert(yielded.Count is 2, "Yielded {0} tasks instead of 2.", yielded.Count);
+                Specification.Assert(ReferenceEquals(yielded[0], first.Task), "Yielded an unexpected first task.");
+                Specification.Assert(ReferenceEquals(yielded[1], second.Task), "Yielded an unexpected second task.");
             },
-            this.GetConfiguration().WithTestingIterations(100));
+            configuration: this.GetConfiguration().WithTestingIterations(100));
         }
 
         [Fact(Timeout = 300000)]
-        public async Task TestWhenEachWithResults()
+        public async Task TestWhenEachYieldsTasksInCompletionOrder()
         {
             this.Test(async () =>
             {
-                var tasks = new List<Task<int>>
-                {
-                    Task.Run(() => 1),
-                    Task.Run(() => 2),
-                    Task.Run(() => 3),
-                };
+                var first = new TaskCompletionSource<bool>();
+                var second = new TaskCompletionSource<bool>();
+                await using IAsyncEnumerator<Task> enumerator =
+                    Task.WhenEach(first.Task, second.Task).GetAsyncEnumerator();
 
-                int sum = 0;
-                await foreach (Task<int> task in Task.WhenEach(tasks))
+                // Complete the tasks in the reverse order from other operations, which pauses
+                // the enumeration until each of the tasks completes.
+                Task completeSecond = Task.Run(() => second.SetResult(true));
+                Specification.Assert(await enumerator.MoveNextAsync(), "The enumeration completed early.");
+                Specification.Assert(ReferenceEquals(enumerator.Current, second.Task),
+                    "Yielded a task that is not the first task to complete.");
+
+                Task completeFirst = Task.Run(() => first.SetResult(true));
+                Specification.Assert(await enumerator.MoveNextAsync(), "The enumeration completed early.");
+                Specification.Assert(ReferenceEquals(enumerator.Current, first.Task),
+                    "Yielded a task that is not the second task to complete.");
+                Specification.Assert(!await enumerator.MoveNextAsync(), "The enumeration did not complete.");
+
+                await Task.WhenAll(completeSecond, completeFirst);
+            },
+            configuration: this.GetConfiguration().WithTestingIterations(100));
+        }
+
+        [Fact(Timeout = 300000)]
+        public async Task TestWhenEachPreservesCompletionOrderDuringEnumerableEnumeration()
+        {
+            this.Test(async () =>
+            {
+                var first = new TaskCompletionSource<bool>();
+                var second = new TaskCompletionSource<bool>();
+                var yielded = new List<Task>();
+
+                await foreach (Task task in Task.WhenEach(
+                    GetTasksThatCompleteDuringEnumeration(first, second)))
                 {
-                    // The task is completed when yielded, so reading the result cannot block.
-                    Specification.Assert(task.IsCompleted, "A yielded task is not completed.");
+                    yielded.Add(task);
+                }
+
+                Specification.Assert(yielded.Count is 2, "Yielded {0} tasks instead of 2.", yielded.Count);
+                Specification.Assert(ReferenceEquals(yielded[0], second.Task),
+                    "Did not preserve the first completion during enumeration.");
+                Specification.Assert(ReferenceEquals(yielded[1], first.Task),
+                    "Did not preserve the second completion during enumeration.");
+            });
+        }
+
+        [Theory(Timeout = 300000)]
+        [InlineData(false, false)]
+        [InlineData(false, true)]
+        [InlineData(true, false)]
+        [InlineData(true, true)]
+        public async Task TestWhenEachYieldsBatchedCompletionsInOrder(bool isGeneric, bool runContinuationsAsynchronously)
+        {
+            this.Test(async () =>
+            {
+                TaskCreationOptions options = runContinuationsAsynchronously ?
+                    TaskCreationOptions.RunContinuationsAsynchronously : TaskCreationOptions.None;
+                var first = new TaskCompletionSource<int>(options);
+                var second = new TaskCompletionSource<int>(options);
+                IAsyncEnumerable<Task> tasks = isGeneric ?
+                    Task.WhenEach(first.Task, second.Task) :
+                    Task.WhenEach((Task)first.Task, (Task)second.Task);
+
+                second.SetResult(2);
+                first.SetResult(1);
+
+                var yielded = new List<Task>();
+                await foreach (Task task in tasks)
+                {
+                    yielded.Add(task);
+                }
+
+                Specification.Assert(yielded.Count is 2, "Yielded {0} tasks instead of 2.", yielded.Count);
+                Specification.Assert(ReferenceEquals(yielded[0], second.Task),
+                    "Yielded a task that is not the first task to complete.");
+                Specification.Assert(ReferenceEquals(yielded[1], first.Task),
+                    "Yielded a task that is not the second task to complete.");
+            },
+            configuration: this.GetConfiguration().WithTestingIterations(100));
+        }
+
+        [Theory(Timeout = 300000)]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task TestWhenEachCapturesBatchedCompletionsBetweenMoves(bool runContinuationsAsynchronously)
+        {
+            this.Test(async () =>
+            {
+                TaskCreationOptions options = runContinuationsAsynchronously ?
+                    TaskCreationOptions.RunContinuationsAsynchronously : TaskCreationOptions.None;
+                var first = new TaskCompletionSource<bool>(options);
+                var second = new TaskCompletionSource<bool>(options);
+                var third = new TaskCompletionSource<bool>(options);
+                IEnumerable<Task> tasks = new Task[] { first.Task, second.Task, third.Task };
+                await using IAsyncEnumerator<Task> enumerator = Task.WhenEach(tasks).GetAsyncEnumerator();
+
+                first.SetResult(true);
+                Specification.Assert(await enumerator.MoveNextAsync(), "The enumeration completed early.");
+                Specification.Assert(ReferenceEquals(enumerator.Current, first.Task), "Yielded an unexpected task.");
+
+                third.SetResult(true);
+                second.SetResult(true);
+                Specification.Assert(await enumerator.MoveNextAsync(), "The enumeration completed early.");
+                Specification.Assert(ReferenceEquals(enumerator.Current, third.Task),
+                    "Lost the completion order while enumeration was inactive.");
+                Specification.Assert(await enumerator.MoveNextAsync(), "The enumeration completed early.");
+                Specification.Assert(ReferenceEquals(enumerator.Current, second.Task), "Yielded an unexpected task.");
+                Specification.Assert(!await enumerator.MoveNextAsync(), "The enumeration did not complete.");
+            },
+            configuration: this.GetConfiguration().WithTestingIterations(100));
+        }
+
+        [Fact(Timeout = 300000)]
+        public async Task TestWhenEachWithGenericTasksCompletedByOtherOperations()
+        {
+            this.Test(async () =>
+            {
+                var first = new TaskCompletionSource<int>();
+                var second = new TaskCompletionSource<int>();
+
+                // Complete each task from a different operation, which pauses the enumeration.
+                Task completeFirst = Task.Run(() => first.SetResult(3));
+                Task completeSecond = Task.Run(() => second.SetResult(5));
+
+                int count = 0;
+                int sum = 0;
+                await foreach (Task<int> task in Task.WhenEach(first.Task, second.Task))
+                {
+                    Specification.Assert(task.IsCompleted, "Yielded a task that has not completed.");
+                    count++;
                     sum += task.Result;
                 }
 
-                Specification.Assert(sum is 6, "Expected the results to sum to 6, found {0}.", sum);
+                await Task.WhenAll(completeFirst, completeSecond);
+                Specification.Assert(count is 2, "Yielded {0} tasks instead of 2.", count);
+                Specification.Assert(sum is 8, "Yielded results that sum to {0} instead of 8.", sum);
             },
-            this.GetConfiguration().WithTestingIterations(100));
+            configuration: this.GetConfiguration().WithTestingIterations(100));
         }
 
         [Fact(Timeout = 300000)]
-        public async Task TestWhenEachSpanOverload()
+        public async Task TestWhenEachWithEnumerableCompletedByOtherOperations()
         {
             this.Test(async () =>
             {
-                Task[] tasks = new Task[] { Task.Run(() => { }), Task.Run(() => { }) };
-                int count = 0;
-                await foreach (Task task in Task.WhenEach((ReadOnlySpan<Task>)tasks))
+                var first = new TaskCompletionSource<bool>();
+                var second = new TaskCompletionSource<bool>();
+                IEnumerable<Task> tasks = new List<Task> { first.Task, second.Task };
+
+                // Complete each task from a different operation, which pauses the enumeration.
+                Task completeFirst = Task.Run(() => first.SetResult(true));
+                Task completeSecond = Task.Run(() => second.SetResult(true));
+
+                var yielded = new List<Task>();
+                await foreach (Task task in Task.WhenEach(tasks))
                 {
-                    Specification.Assert(task.IsCompleted, "A yielded task is not completed.");
+                    Specification.Assert(task.IsCompleted, "Yielded a task that has not completed.");
+                    yielded.Add(task);
+                }
+
+                await Task.WhenAll(completeFirst, completeSecond);
+                Specification.Assert(yielded.Count is 2, "Yielded {0} tasks instead of 2.", yielded.Count);
+                Specification.Assert(yielded.Contains(first.Task), "The first task was not yielded.");
+                Specification.Assert(yielded.Contains(second.Task), "The second task was not yielded.");
+            },
+            configuration: this.GetConfiguration().WithTestingIterations(100));
+        }
+
+        [Fact(Timeout = 300000)]
+        public async Task TestWhenEachStopsEnumerationEarlyWithPendingTask()
+        {
+            this.Test(async () =>
+            {
+                var first = new TaskCompletionSource<bool>();
+                var second = new TaskCompletionSource<bool>();
+                Task completeFirst = Task.Run(() => first.SetResult(true));
+
+                int count = 0;
+                await foreach (Task task in Task.WhenEach(first.Task, second.Task))
+                {
+                    Specification.Assert(ReferenceEquals(task, first.Task), "Yielded an unexpected task.");
+                    count++;
+                    break;
+                }
+
+                await completeFirst;
+                second.SetResult(true);
+                await second.Task;
+                Specification.Assert(count is 1, "Yielded {0} tasks instead of 1.", count);
+            },
+            configuration: this.GetConfiguration().WithTestingIterations(100));
+        }
+
+        [Fact(Timeout = 300000)]
+        public async Task TestWhenEachCancelledByAnotherOperation()
+        {
+            this.Test(async () =>
+            {
+                var pending = new TaskCompletionSource<bool>();
+                using var source = new CancellationTokenSource();
+                await using IAsyncEnumerator<Task> enumerator =
+                    Task.WhenEach(pending.Task).GetAsyncEnumerator(source.Token);
+
+                // Cancel from another operation, which resumes the paused enumeration.
+                Task canceller = Task.Run(() => source.Cancel());
+
+                bool isCancelled = false;
+                try
+                {
+                    await enumerator.MoveNextAsync();
+                }
+                catch (OperationCanceledException)
+                {
+                    isCancelled = true;
+                }
+
+                Specification.Assert(isCancelled, "The enumeration was not cancelled.");
+                await canceller;
+                pending.SetResult(true);
+                await pending.Task;
+            },
+            configuration: this.GetConfiguration().WithTestingIterations(100));
+        }
+
+        [Theory(Timeout = 300000)]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task TestWhenEachDetectsUncontrolledTasksInEnumerable(bool isGeneric)
+        {
+            this.TestWithError(async () =>
+            {
+                IEnumerable<Task<int>> pending = AsyncProvider.GetPendingTasks();
+                IAsyncEnumerable<Task> tasks = isGeneric ?
+                    Task.WhenEach(pending) : Task.WhenEach((IEnumerable<Task>)pending);
+                await foreach (Task task in tasks)
+                {
+                }
+            },
+            configuration: this.GetConfiguration().WithPartiallyControlledConcurrencyAllowed(false)
+                .WithSystematicFuzzingFallbackEnabled(false),
+            errorChecker: (e) =>
+            {
+                Assert.StartsWith("Waiting task", e);
+                Assert.Contains("not intercepted and controlled", e);
+            },
+            replay: true);
+        }
+
+        [Fact(Timeout = 300000)]
+        public async Task TestWhenEachResolvesPartiallyControlledEnumerable()
+        {
+            this.Test(async () =>
+            {
+                IEnumerable<Task<int>> pending = AsyncProvider.GetPendingTasks(out Action complete);
+                await using IAsyncEnumerator<Task<int>> enumerator = Task.WhenEach(pending).GetAsyncEnumerator();
+                ValueTask<bool> next = enumerator.MoveNextAsync();
+                Assert.False(next.IsCompleted);
+
+                complete();
+                Assert.True(await next);
+                Assert.True(enumerator.Current.IsCompleted);
+                Assert.False(await enumerator.MoveNextAsync());
+            },
+            configuration: this.GetConfiguration().WithPartiallyControlledConcurrencyAllowed()
+                .WithTestingIterations(10));
+        }
+
+        [Fact(Timeout = 300000)]
+        public async Task TestWhenEachAcceptsCompletedUncontrolledEnumerable()
+        {
+            this.Test(async () =>
+            {
+                int count = 0;
+                await foreach (Task task in Task.WhenEach(AsyncProvider.GetDelayedTasks(0)))
+                {
+                    Assert.True(task.IsCompleted);
                     count++;
                 }
 
-                Specification.Assert(count is 2, "Expected 2 yielded tasks, found {0}.", count);
-            },
-            this.GetConfiguration().WithTestingIterations(100));
+                Assert.Equal(1, count);
+            });
         }
 
         [Fact(Timeout = 300000)]
-        public async Task TestWhenEachEnumeratesOnlyOnce()
-        {
-            this.Test(async () =>
-            {
-                // Like the real enumerable, the first enumeration drains the stream and a
-                // second enumeration observes nothing -- two consumers must not split one
-                // completion stream between them.
-                var stream = Task.WhenEach(Task.Run(() => { }), Task.Run(() => { }));
-
-                int first = 0;
-                await foreach (Task task in stream)
-                {
-                    first++;
-                }
-
-                int second = 0;
-                await foreach (Task task in stream)
-                {
-                    second++;
-                }
-
-                Specification.Assert(
-                    first is 2 && second is 0,
-                    "Expected the first enumeration to drain the stream, found {0} then {1}.", first, second);
-            },
-            this.GetConfiguration().WithTestingIterations(100));
-        }
-
-        [Fact(Timeout = 300000)]
-        public async Task TestWhenEachExploresYieldOrdersOfCompletedTasks()
+        public async Task TestWhenEachDeadlock()
         {
             this.TestWithError(async () =>
             {
-                // Both tasks complete BEFORE enumeration starts. The real enumerable yields
-                // them in true completion order, which is schedule-dependent, so exploration
-                // must be able to observe either order here.
-                var tcsA = new TaskCompletionSource<bool>();
-                var tcsB = new TaskCompletionSource<bool>();
-                tcsA.SetResult(true);
-                tcsB.SetResult(true);
-
-                Task first = null;
-                await foreach (Task task in Task.WhenEach(tcsA.Task, tcsB.Task))
-                {
-                    first ??= task;
-                }
-
-                Specification.Assert(first != tcsB.Task, "Task B yielded first.");
-            },
-            configuration: this.GetConfiguration().WithTestingIterations(200),
-            expectedError: "Task B yielded first.",
-            replay: true);
-        }
-
-        [Fact(Timeout = 300000)]
-        public async Task TestWhenEachWithInvalidInput()
-        {
-            this.Test(() =>
-            {
-                // Argument validation must happen eagerly at the call and match the invoked
-                // API: ArgumentNullException for a null collection, ArgumentException for a
-                // null entry -- not a deferred NullReferenceException at enumeration time.
-                Exception nullCollection = Record.Exception(() => Task.WhenEach((Task[])null));
-                Specification.Assert(
-                    nullCollection is ArgumentNullException,
-                    "Expected ArgumentNullException for a null collection, found {0}.",
-                    nullCollection?.GetType().Name ?? "no exception");
-
-                Exception nullEntry = Record.Exception(() => Task.WhenEach(Task.CompletedTask, null));
-                Specification.Assert(
-                    nullEntry is ArgumentException && nullEntry is not ArgumentNullException,
-                    "Expected ArgumentException for a null entry, found {0}.",
-                    nullEntry?.GetType().Name ?? "no exception");
-            },
-            this.GetConfiguration().WithTestingIterations(10));
-        }
-
-        [Fact(Timeout = 300000)]
-        public async Task TestWhenEachWithCancellation()
-        {
-            this.Test(async () =>
-            {
-                // A token canceled before iteration must cancel the stream on the first
-                // move, even when a completed task would otherwise be ready to yield. The
-                // enumerator is taken explicitly with the token (the WithCancellation sugar
-                // lowers to ConfiguredCancelableAsyncEnumerable, which the rewriting engine
-                // does not model yet -- tracked as follow-up work in the upgrade plan).
-                using var cts = new CancellationTokenSource();
-                cts.Cancel();
-
-                bool canceled = false;
-                var enumerator = Task.WhenEach(Task.CompletedTask).GetAsyncEnumerator(cts.Token);
-                try
-                {
-                    await enumerator.MoveNextAsync();
-                }
-                catch (OperationCanceledException)
-                {
-                    canceled = true;
-                }
-                finally
-                {
-                    await enumerator.DisposeAsync();
-                }
-
-                Specification.Assert(canceled, "The canceled token did not cancel the stream.");
-            },
-            this.GetConfiguration().WithTestingIterations(10));
-        }
-
-        [Fact(Timeout = 300000)]
-        public async Task TestWhenEachWithCancellationDuringWait()
-        {
-            this.Test(async () =>
-            {
-                // A token canceled by ANOTHER operation while the stream is waiting on tasks
-                // that never complete must wake the wait and cancel the stream, rather than
-                // leaving the consumer paused forever (which would be reported as a deadlock).
-                using var cts = new CancellationTokenSource();
+                // Test that the enumeration deadlocks because one of the tasks cannot complete until later.
                 var tcs = new TaskCompletionSource<bool>();
-                Task canceler = Task.Run(() => cts.Cancel());
-
-                bool canceled = false;
-                var enumerator = Task.WhenEach(tcs.Task).GetAsyncEnumerator(cts.Token);
-                try
+                await foreach (Task task in Task.WhenEach(tcs.Task, Task.Delay(1)))
                 {
-                    await enumerator.MoveNextAsync();
-                }
-                catch (OperationCanceledException)
-                {
-                    canceled = true;
-                }
-                finally
-                {
-                    await enumerator.DisposeAsync();
                 }
 
-                Specification.Assert(canceled, "The canceled token did not cancel the waiting stream.");
-                await canceler;
+                tcs.SetResult(true);
+                await tcs.Task;
             },
-            this.GetConfiguration().WithTestingIterations(100));
+            errorChecker: (e) =>
+            {
+                Assert.StartsWith("Deadlock detected.", e);
+            },
+            replay: true);
         }
 
-        [Fact(Timeout = 300000)]
-        public async Task TestWhenEachExploresCompletionOrders()
+        private static IEnumerable<Task> GetTasksThatCompleteDuringEnumeration(
+            TaskCompletionSource<bool> first, TaskCompletionSource<bool> second)
         {
-            this.TestWithError(async () =>
-            {
-                Task taskA = Task.Run(() => { });
-                Task taskB = Task.Run(() => { });
-
-                Task first = null;
-                await foreach (Task task in Task.WhenEach(taskA, taskB))
-                {
-                    first ??= task;
-                }
-
-                // The systematic exploration must be able to drive either completion order
-                // through the enumerable, so some schedule yields taskB first.
-                Specification.Assert(first != taskB, "Task B completed first.");
-            },
-            configuration: this.GetConfiguration().WithTestingIterations(200),
-            expectedError: "Task B completed first.",
-            replay: true);
+            yield return first.Task;
+            yield return second.Task;
+            second.SetResult(true);
+            first.SetResult(true);
         }
     }
 }

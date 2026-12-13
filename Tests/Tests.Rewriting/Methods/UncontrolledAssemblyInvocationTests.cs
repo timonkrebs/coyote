@@ -1,7 +1,14 @@
-// Copyright (c) Microsoft Corporation.
+﻿// Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+using System;
+using System.Collections.Generic;
+using System.IO;
+#if NET
+using System.Threading.Channels;
+#endif
 using System.Threading.Tasks;
+using Microsoft.Coyote.Tests.Common.Tasks;
 using Xunit;
 
 namespace Microsoft.Coyote.Rewriting.Tests
@@ -94,6 +101,23 @@ namespace Microsoft.Coyote.Rewriting.Tests
 
                 public static ValueTask<TRight> GetGenericTypeTask<T>() => ValueTask.FromResult<TRight>(default(TRight));
             }
+        }
+
+        [SkipRewriting("Must not be rewritten.")]
+        private sealed class ValueTaskEnumerator : IAsyncEnumerator<int>
+        {
+            private readonly Task<bool> Task;
+
+            internal ValueTaskEnumerator(bool isCompleted)
+            {
+                this.Task = isCompleted ? System.Threading.Tasks.Task.FromResult(true) : new TaskCompletionSource<bool>().Task;
+            }
+
+            public int Current => 0;
+
+            public ValueTask<bool> MoveNextAsync() => new ValueTask<bool>(this.Task);
+
+            public ValueTask DisposeAsync() => new ValueTask(this.Task);
         }
 #endif
 #pragma warning restore CA1000 // Do not declare static members on generic types
@@ -251,6 +275,143 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
 #if NET
+        [Theory(Timeout = 300000)]
+        [InlineData(false, true)]
+        [InlineData(true, true)]
+        [InlineData(false, false)]
+        [InlineData(true, false)]
+        public async Task TestForeignValueTaskStoredInAsyncStateMachine(bool isGeneric, bool isCompleted)
+        {
+            Func<Task> test = async () =>
+            {
+                IAsyncEnumerator<int> enumerator = new ValueTaskEnumerator(isCompleted);
+                if (isGeneric)
+                {
+                    ValueTask<bool> next = enumerator.MoveNextAsync();
+                    await Task.Yield();
+                    Assert.True(next.IsCompleted);
+                    Assert.True(await next);
+                }
+                else
+                {
+                    ValueTask disposed = enumerator.DisposeAsync();
+                    await Task.Yield();
+                    Assert.True(disposed.IsCompleted);
+                    await disposed;
+                }
+            };
+
+            if (isCompleted)
+            {
+                this.Test(test);
+            }
+            else
+            {
+                string method = isGeneric ? "IAsyncEnumerator.MoveNextAsync" : "IAsyncDisposable.DisposeAsync";
+                this.TestWithError(test, errorChecker: error =>
+                {
+                    Assert.Contains(method, error);
+                    Assert.Contains("not intercepted and controlled", error);
+                });
+            }
+        }
+
+        [Fact(Timeout = 300000)]
+        public async Task TestUncontrolledValueTaskReferences()
+        {
+            this.Test(() =>
+            {
+                var provider = new UncontrolledValueTaskReferences<int>();
+                ref ValueTask task = ref provider.GetTask();
+                task = ValueTask.FromException(new InvalidOperationException());
+                Assert.True(provider.GetTask().IsFaulted);
+                ref ValueTask<int> genericTask = ref provider.GetGenericTask();
+                genericTask = new ValueTask<int>(42);
+                Assert.Equal(42, provider.GetGenericTask().Result);
+                Assert.Equal(42, provider.GetReadOnlyTask().Result);
+                ForwardValueTask(provider) = new ValueTask<int>(123);
+                Assert.Equal(123, provider.GetGenericTask().Result);
+                provider.GetMethodTask<long>() = new ValueTask<long>(456);
+                Assert.Equal(456, provider.GetMethodTask<long>().Result);
+            });
+        }
+
+        private static ref ValueTask<int> ForwardValueTask(UncontrolledValueTaskReferences<int> provider) =>
+            ref provider.GetGenericTask();
+
+        [Fact(Timeout = 300000)]
+        public async Task TestControlledTaskReturnedByReference()
+        {
+            this.Test(async () =>
+            {
+                var completion = new TaskCompletionSource<int>();
+                var provider = new UncontrolledValueTaskReferences<int>();
+                provider.SetGenericTask(new ValueTask<int>(completion.Task));
+                ValueTask<int> task = provider.GetGenericTask();
+                Task producer = Task.Run(() => completion.SetResult(42));
+                Assert.Equal(42, await task);
+                await producer;
+            },
+            configuration: this.GetConfiguration().WithTestingIterations(20)
+                .WithPartiallyControlledConcurrencyAllowed(false).WithSystematicFuzzingFallbackEnabled(false));
+        }
+
+        [Theory(Timeout = 300000)]
+        [InlineData(false, false)]
+        [InlineData(false, true)]
+        [InlineData(true, false)]
+        [InlineData(true, true)]
+        public async Task TestUncontrolledPendingValueTask(bool isGeneric, bool isReference)
+        {
+            this.TestWithError(() =>
+            {
+                var provider = new UncontrolledValueTaskReferences<int>();
+                provider.SetPendingTasks();
+                if (isGeneric)
+                {
+                    _ = isReference ? provider.GetGenericTask() : provider.GetGenericTaskValue();
+                }
+                else
+                {
+                    _ = isReference ? provider.GetTask() : provider.GetTaskValue();
+                }
+            },
+            errorChecker: (error) =>
+            {
+                Assert.Contains("returned task", error);
+                Assert.Contains("not intercepted and controlled", error);
+            },
+            configuration: this.GetConfiguration().WithPartiallyControlledConcurrencyAllowed(false)
+                .WithSystematicFuzzingFallbackEnabled(false));
+        }
+
+        [Fact(Timeout = 300000)]
+        public async Task TestUncontrolledValueTaskStoredOrReturned()
+        {
+            this.Test(async () =>
+            {
+                var buffer = new byte[1];
+                ValueTask<int> read = new MemoryStream(new byte[] { 42 }).ReadAsync(buffer.AsMemory());
+                await Task.Yield();
+                Assert.Equal(1, await read);
+                Assert.Equal(42, buffer[0]);
+
+                await ReturnValueTask();
+                Assert.Equal(1, await ReturnGenericValueTask());
+
+                var channel = Channel.CreateUnbounded<int>();
+                Assert.True(channel.Writer.TryWrite(123));
+                Assert.Equal(123, await ReadChannel(channel.Reader));
+            });
+        }
+
+        private static ValueTask ReturnValueTask() => new MemoryStream().DisposeAsync();
+
+        private static ValueTask<int> ReturnGenericValueTask() =>
+            new MemoryStream(new byte[] { 1 }).ReadAsync(new byte[1].AsMemory());
+
+        private static ValueTask<T> ReadChannel<T>(ChannelReader<T> reader) => reader.ReadAsync();
+
         [Fact(Timeout = 300000)]
         public async Task TestUncontrolledMethodReturnsValueTask()
         {

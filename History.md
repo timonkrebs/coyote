@@ -1,67 +1,54 @@
 ## vNext
-- Added support for the `System.Threading.Interlocked` overloads introduced in
-  .NET 9: `Exchange`/`CompareExchange` on `byte`, `sbyte`, `short` and `ushort`,
-  and the generic pair without its former reference-type constraint, are now
-  intercepted for atomic-operation race checking on `net10.0`.
-- Added systematic testing support for `Task.WhenEach` (all six overloads):
-  during controlled testing the async stream yields tasks in scheduler-driven
-  completion order, so the exploration covers the different orders consumers
-  can observe.
-- The CI pipeline now smoke tests the packed `Microsoft.Coyote.CLI` tool on
-  every platform (install from the built package, rewrite an assembly), so a
-  package missing part of its dependency closure fails this repository's build
-  instead of a consumer's.
-- Added support for systematically testing code that uses the
-  `System.Threading.Lock` type introduced in .NET 9: the binary rewriting
-  engine now models `Enter`, `TryEnter`, `Exit`, `EnterScope` and
-  `Lock.Scope.Dispose` (the pattern that the C# 13+ `lock` statement lowers
-  to), as well as the `IsHeldByCurrentThread` property. The model keys its
-  synchronization on a per-instance surrogate, so a modeled `Lock` and a
-  `Monitor` lock on the same instance remain independent mechanisms, as they
-  are at runtime.
-- Added support for the `net10.0` target framework, which is now the primary
-  target framework.
-- Dropped support for the end-of-life `net6.0` target framework; the optional
-  secondary .NET target is now `net8.0`.
-- Upgraded the `System.Text.Json` package for the `netstandard2.0` target
-  framework to `v10.0.10`, and `Mono.Cecil` to `v0.11.6`.
-- Upgraded the test and benchmarking dependencies (`Microsoft.NET.Test.Sdk`,
-  `xunit.runner.visualstudio` to `v2.8.2` for compatibility with the VSTest
-  runner in the .NET 10 SDK, `BenchmarkDotNet`, `dotnet-ilverify`).
-- Upgraded the `xunit` framework from the long-pinned `v2.4.2` to `v2.9.3`.
-  Newer xunit rejects the `Timeout` property on synchronous test methods, so
-  the 1,097 synchronous `[Fact(Timeout = ...)]` tests across the suites are
-  now `async Task`-shaped (their bodies still run the explorations
-  synchronously, so `CS1998` is suppressed in the test projects and the
-  timeouts remain the same best-effort guard they were on `v2.4.2`, which
-  ignored them for synchronous tests).
-- Migrated the test suites onwards to `xunit.v3` (`v3.2.2`, VS runner
-  `v3.1.5`): the test projects are executables now, as the v3 runner model
-  requires, and their optional .NET Framework target moved from `net462` to
-  `net472` (v3's minimum; the shipped packages keep their `net462` assets
-  unchanged). Because v3 enforces `Timeout` in wall-clock terms even for
-  tests whose bodies run synchronously (v2 could not), the per-test timeouts
-  are raised to a uniform five minutes and act as a genuine hang guard now.
-  The `Microsoft.Coyote.Test` package's xunit integration — the
-  `TestOutputLogger` and the `coyote test` constructor injection typed
-  against the v2 `xunit.abstractions` — is intentionally unchanged, and
-  `$(TargetFramework)` in rewriting configurations now also resolves from
-  `net472` assemblies. The package's `Microsoft.ApplicationInsights`
-  dependency moved from `v2.20.0` to `v2.23.0`, the version the xunit v3
-  dependency chain references: on .NET Framework the generated binding
-  redirects target that higher version, so deploying the older assembly
-  failed every `TestingEngine` construction on `net472`.
+- Upgraded the `xunit` test framework from `v2.6.2` to `v2.9.3`. Newer xunit rejects the
+  `Timeout` property on synchronous test methods, so the 1,367 synchronous
+  `[Fact(Timeout = ...)]` and `[Theory(Timeout = ...)]` tests across the suites are now
+  `async Task`-shaped (their bodies still run the explorations synchronously, so `CS1998`
+  is suppressed in the test projects and the timeouts remain the best-effort guard they
+  were before, as xunit v2 cannot interrupt a synchronously running test).
+- Migrated the test suites onwards to `xunit.v3` (`v3.2.2`, VS runner `v3.1.5`): the test
+  projects are executables now, as the v3 runner model requires, and their optional
+  .NET Framework target moved from `net462` to `net472` (v3's minimum; the shipped
+  packages keep their `net462` assets unchanged). Because v3 enforces `Timeout` in
+  wall-clock terms even for tests whose bodies run synchronously (v2 could not), the
+  per-test timeouts are raised to a uniform five minutes and act as a genuine hang guard
+  now. The `Microsoft.Coyote.Test` package's xunit integration (the `TestOutputLogger`
+  and the `coyote test` constructor injection typed against the v2 `xunit.abstractions`)
+  is intentionally unchanged, and `$(TargetFramework)` in rewriting configurations now
+  also resolves from `net472` assemblies.
+- Upgraded the `Microsoft.ApplicationInsights` dependency of the `Microsoft.Coyote.Test`
+  package from `v2.20.0` to `v2.23.0`, the version the xunit v3 dependency chain
+  references: on .NET Framework the generated binding redirects target that higher
+  version, so deploying the older assembly failed every `TestingEngine` construction on
+  `net472`.
 - Modernized the `CloudMessaging` sample's `Raft.Azure` host from the retired
-  `Microsoft.Azure.ServiceBus` package to `Azure.Messaging.ServiceBus`
-  (`v7.20.2`), and removed the `NuGetAuditMode` overrides that known-vulnerable
-  transitives had forced on the samples and the benchmark runner (the latter's
-  advisories traced to `Microsoft.Azure.Cosmos` `v3.10.1`, now `v3.12.0`), so
-  the .NET 10 SDK's full transitive vulnerability audit is active across the
-  repository.
-- Upgraded `System.CommandLine` from the 2022 `v2.0.0-beta4` pin to the stable
-  `v2.0.10` release in the `coyote` command-line tool and the documentation
-  generator. The command-line surface (commands, options, validation messages
-  and exit codes) is unchanged.
+  `Microsoft.Azure.ServiceBus` package to `Azure.Messaging.ServiceBus` (`v7.20.2`), which
+  also removes the need for the `IdentityModel` pins that overrode the old package's
+  vulnerable transitive dependencies.
+
+## v1.8.0
+- Fixed normally completed replays with unconsumed trace steps being reported as successful.
+- Fixed fair paths completing exactly at the unfair step bound being counted as exceeding it,
+  which could produce a spurious warning or reject a completed run with `--strict-bounds`.
+- Added the `TestReport.GetVerdict` API, which summarizes whether an exploration was
+  complete, found a bug, or is incomplete due to uncontrolled invocations, truncated
+  execution paths, insufficient execution paths, no scheduling decisions, no execution paths,
+  a timeout before any execution paths, or cancellation. Expiration of the testing time budget
+  after execution paths were explored is a warning and preserves other incomplete reasons.
+  The verdict is also printed in the test report.
+- Added the `Configuration.WithStrictExplorationEnabled` API (and `--strict` CLI option)
+  that makes the `coyote` tool exit with code `4` when no bugs were found but the
+  exploration was incomplete, as well as the `Configuration.WithStrictBoundCheckingEnabled`
+  API (and `--strict-bounds` CLI option) to also treat fair execution paths that exceeded
+  the unfair max-steps bound as incomplete exploration.
+- Added the `Configuration.WithJsonReportEnabled` API (and `--json-report` CLI option) for
+  emitting a machine-readable `.report.json` file with the verdict, exploration statistics,
+  bug reports, uncontrolled invocations, settings and emitted report paths, as well as the
+  `TestingEngine.GetJsonReport` API for getting the same report in-process.
+- Added .NET 10 compatibility support and support for the `net11.0` target framework.
+- Fixed rewriting assemblies with extern methods that have no IL, such as
+  `[UnsafeAccessor]` methods.
+- Upgraded the `System.Text.Json` package to `v8.0.4` for the `netstandard2.0`
+  target framework, due to a vulnerability.
 - Dropped support for the `netcoreapp3.1` target framework, which reached end of
   life.
 

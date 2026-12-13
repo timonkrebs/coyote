@@ -1,13 +1,12 @@
-// Copyright (c) Microsoft Corporation.
+﻿// Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
 #if NET10_0_OR_GREATER
 using System;
-using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Microsoft.Coyote.Runtime;
 using SystemLock = System.Threading.Lock;
-using SystemThreading = System.Threading;
+using SystemSynchronizationLockException = System.Threading.SynchronizationLockException;
 
 namespace Microsoft.Coyote.Rewriting.Types.Threading
 {
@@ -19,169 +18,55 @@ namespace Microsoft.Coyote.Rewriting.Types.Threading
     public static class Lock
     {
         /// <summary>
-        /// The locks entered through <see cref="EnterScope"/> by the current thread that have
-        /// not been disposed yet. During controlled testing the returned scopes are default
-        /// instances that carry no lock identity, so the association between a scope and its
-        /// lock is tracked here. Scopes produced by the C# 'lock' statement lowering (and by
-        /// 'using' blocks) are disposed in strict LIFO order within a synchronous code region,
-        /// so a per-thread stack suffices; manually reordered disposal of hand-held scopes is
-        /// not modeled and would release the most recently entered lock instead.
+        /// Maps each lock to a synchronization identity distinct from its object monitor.
         /// </summary>
-        [ThreadStatic]
-        private static Stack<SystemLock> EnteredScopes;
+        private static readonly ConditionalWeakTable<SystemLock, object> SyncObjects =
+            new ConditionalWeakTable<SystemLock, object>();
 
         /// <summary>
-        /// Surrogate synchronization keys, one per lock instance. At runtime
-        /// <see cref="SystemLock"/> is an independent synchronization mechanism from the
-        /// monitor table, so locking a lock instance and monitor-locking the same instance
-        /// (upcast to object) can proceed concurrently. The modeled lock therefore keys its
-        /// <see cref="Monitor.SynchronizedBlock"/> on a surrogate object rather than on the
-        /// instance itself, which is the key the <see cref="Monitor"/> model uses -- sharing
-        /// that key would falsely serialize regions that can overlap in production.
+        /// Scope that releases a controlled lock when disposed.
         /// </summary>
-        private static readonly ConditionalWeakTable<SystemLock, object> SynchronizationKeys = new ConditionalWeakTable<SystemLock, object>();
-
-        /// <summary>
-        /// Returns the surrogate synchronization key for the specified lock instance.
-        /// </summary>
-        private static object GetSynchronizationKey(SystemLock instance) =>
-            SynchronizationKeys.GetValue(instance, static _ => new object());
-
-        /// <summary>
-        /// Acquires an exclusive lock on the specified lock instance.
-        /// </summary>
-        public static void Enter(SystemLock instance)
+        public ref struct Scope
         {
-            var runtime = CoyoteRuntime.Current;
-            if (runtime.SchedulingPolicy is SchedulingPolicy.Interleaving)
+            private SystemLock Instance;
+
+            private SystemLock.Scope NativeScope;
+
+            private bool IsNative;
+
+            internal Scope(SystemLock instance)
             {
-                Monitor.SynchronizedBlock.Lock(GetSynchronizationKey(instance));
+                this.Instance = instance;
             }
-            else
+
+            internal Scope(SystemLock.Scope scope)
             {
-                if (runtime.SchedulingPolicy is SchedulingPolicy.Fuzzing &&
-                    runtime.TryGetExecutingOperation(out ControlledOperation current))
+                this.NativeScope = scope;
+                this.IsNative = true;
+            }
+
+            /// <summary>
+            /// Releases the lock.
+            /// </summary>
+            public void Dispose()
+            {
+                if (this.IsNative)
                 {
-                    runtime.DelayOperation(current);
+                    this.NativeScope.Dispose();
+                    return;
                 }
 
-                instance.Enter();
+                SystemLock instance = this.Instance;
+                if (instance != null)
+                {
+                    this.Instance = null;
+                    Exit(instance);
+                }
             }
         }
 
         /// <summary>
-        /// Attempts to acquire an exclusive lock on the specified lock instance.
-        /// </summary>
-        /// <remarks>
-        /// During controlled testing the attempt is modeled as a blocking acquire that
-        /// always succeeds, following the same convention as the <see cref="Monitor"/>
-        /// model's TryEnter: the schedule where the probe loses the race is not explored,
-        /// so failure-fallback paths are not exercised.
-        /// </remarks>
-        public static bool TryEnter(SystemLock instance)
-        {
-            var runtime = CoyoteRuntime.Current;
-            if (runtime.SchedulingPolicy is SchedulingPolicy.Interleaving)
-            {
-                return Monitor.SynchronizedBlock.Lock(GetSynchronizationKey(instance)).IsLockTaken;
-            }
-            else if (runtime.SchedulingPolicy is SchedulingPolicy.Fuzzing &&
-                runtime.TryGetExecutingOperation(out ControlledOperation current))
-            {
-                runtime.DelayOperation(current);
-            }
-
-            return instance.TryEnter();
-        }
-
-        /// <summary>
-        /// Attempts, for the specified number of milliseconds, to acquire an exclusive
-        /// lock on the specified lock instance.
-        /// </summary>
-        public static bool TryEnter(SystemLock instance, int millisecondsTimeout)
-        {
-            var runtime = CoyoteRuntime.Current;
-            if (runtime.SchedulingPolicy is SchedulingPolicy.Interleaving)
-            {
-                // Timeouts are modeled as a blocking acquire, like the Monitor model's
-                // timeout overloads (see the remarks on TryEnter above).
-                return Monitor.SynchronizedBlock.Lock(GetSynchronizationKey(instance)).IsLockTaken;
-            }
-            else if (runtime.SchedulingPolicy is SchedulingPolicy.Fuzzing &&
-                runtime.TryGetExecutingOperation(out ControlledOperation current))
-            {
-                runtime.DelayOperation(current);
-            }
-
-            return instance.TryEnter(millisecondsTimeout);
-        }
-
-        /// <summary>
-        /// Attempts, for the specified amount of time, to acquire an exclusive
-        /// lock on the specified lock instance.
-        /// </summary>
-        public static bool TryEnter(SystemLock instance, TimeSpan timeout)
-        {
-            var runtime = CoyoteRuntime.Current;
-            if (runtime.SchedulingPolicy is SchedulingPolicy.Interleaving)
-            {
-                // Timeouts are modeled as a blocking acquire, like the Monitor model's
-                // timeout overloads (see the remarks on TryEnter above).
-                return Monitor.SynchronizedBlock.Lock(GetSynchronizationKey(instance)).IsLockTaken;
-            }
-            else if (runtime.SchedulingPolicy is SchedulingPolicy.Fuzzing &&
-                runtime.TryGetExecutingOperation(out ControlledOperation current))
-            {
-                runtime.DelayOperation(current);
-            }
-
-            return instance.TryEnter(timeout);
-        }
-
-        /// <summary>
-        /// Releases an exclusive lock on the specified lock instance.
-        /// </summary>
-        public static void Exit(SystemLock instance)
-        {
-            var runtime = CoyoteRuntime.Current;
-            if (runtime.SchedulingPolicy is SchedulingPolicy.Interleaving)
-            {
-                var block = Monitor.SynchronizedBlock.Find(GetSynchronizationKey(instance)) ??
-                    throw new SystemThreading.SynchronizationLockException();
-                block.Exit();
-            }
-            else
-            {
-                instance.Exit();
-            }
-        }
-
-        /// <summary>
-        /// Acquires an exclusive lock on the specified lock instance and returns
-        /// a disposable scope that releases the lock upon disposal.
-        /// </summary>
-        public static SystemLock.Scope EnterScope(SystemLock instance)
-        {
-            var runtime = CoyoteRuntime.Current;
-            if (runtime.SchedulingPolicy is SchedulingPolicy.Interleaving)
-            {
-                Monitor.SynchronizedBlock.Lock(GetSynchronizationKey(instance));
-                EnteredScopes ??= new Stack<SystemLock>();
-                EnteredScopes.Push(instance);
-                return default;
-            }
-
-            if (runtime.SchedulingPolicy is SchedulingPolicy.Fuzzing &&
-                runtime.TryGetExecutingOperation(out ControlledOperation current))
-            {
-                runtime.DelayOperation(current);
-            }
-
-            return instance.EnterScope();
-        }
-
-        /// <summary>
-        /// Determines whether the current thread holds the lock on the specified lock instance.
+        /// Gets a value that indicates whether the current controlled operation holds the lock.
         /// </summary>
 #pragma warning disable CA1707 // Identifiers should not contain underscores
 #pragma warning disable SA1300 // Element should begin with upper-case letter
@@ -194,7 +79,7 @@ namespace Microsoft.Coyote.Rewriting.Types.Threading
             var runtime = CoyoteRuntime.Current;
             if (runtime.SchedulingPolicy is SchedulingPolicy.Interleaving)
             {
-                var block = Monitor.SynchronizedBlock.Find(GetSynchronizationKey(instance));
+                var block = Monitor.SynchronizedBlock.Find(GetSyncObject(instance));
                 return block != null && block.IsEntered();
             }
 
@@ -202,38 +87,164 @@ namespace Microsoft.Coyote.Rewriting.Types.Threading
         }
 
         /// <summary>
-        /// Provides methods for lock scopes that can be controlled during testing.
+        /// Acquires the lock.
         /// </summary>
-        /// <remarks>This type is intended for compiler use rather than use directly in code.</remarks>
-        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
-        public static class Scope
+        public static void Enter(SystemLock instance)
         {
-            /// <summary>
-            /// Releases the exclusive lock that was acquired by the <see cref="EnterScope"/>
-            /// invocation that returned the specified scope.
-            /// </summary>
-            public static void Dispose(ref SystemLock.Scope scope)
+            var runtime = CoyoteRuntime.Current;
+            if (runtime.SchedulingPolicy is SchedulingPolicy.Interleaving)
             {
-                var runtime = CoyoteRuntime.Current;
-                if (runtime.SchedulingPolicy is SchedulingPolicy.Interleaving)
-                {
-                    // During controlled testing the scope carries no lock identity (see the
-                    // remarks on 'EnteredScopes'), so the lock to release is resolved from
-                    // the current thread's stack of entered scopes.
-                    if (EnteredScopes is null || EnteredScopes.Count is 0)
-                    {
-                        throw new SystemThreading.SynchronizationLockException();
-                    }
+                Monitor.SynchronizedBlock.Lock(GetSyncObject(instance));
+            }
+            else
+            {
+                DelayOperation(runtime);
+                instance.Enter();
+            }
+        }
 
-                    var instance = EnteredScopes.Pop();
-                    var block = Monitor.SynchronizedBlock.Find(GetSynchronizationKey(instance)) ??
-                        throw new SystemThreading.SynchronizationLockException();
-                    block.Exit();
-                }
-                else
+        /// <summary>
+        /// Acquires the lock and returns a scope that releases it when disposed.
+        /// </summary>
+        public static Scope EnterScope(SystemLock instance)
+        {
+            Enter(instance);
+            return new Scope(instance);
+        }
+
+        /// <summary>
+        /// Reports an external lock scope before its native acquisition can run.
+        /// </summary>
+        public static void CheckUncontrolledScopeInvocation(string methodName)
+        {
+            CoyoteRuntime.Current.NotifyUncontrolledSynchronizationInvocation(methodName,
+                $"Invoking '{methodName}' returns an uncontrolled lock scope, which is not supported in systematic testing. " +
+                "Include the library in rewriting or use systematic fuzzing.");
+        }
+
+        /// <summary>
+        /// Preserves native disposal for a scope returned by unrewritten code.
+        /// </summary>
+        public static Scope Wrap(SystemLock.Scope scope) => new Scope(scope);
+
+        /// <summary>
+        /// Tries to acquire the lock without blocking.
+        /// </summary>
+        public static bool TryEnter(SystemLock instance) => TryEnter(instance, 0);
+
+        /// <summary>
+        /// Tries to acquire the lock within the specified timeout.
+        /// </summary>
+        public static bool TryEnter(SystemLock instance, int millisecondsTimeout)
+        {
+            if (instance is null)
+            {
+                throw new NullReferenceException();
+            }
+
+            if (millisecondsTimeout < -1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(millisecondsTimeout));
+            }
+
+            var runtime = CoyoteRuntime.Current;
+            if (runtime.SchedulingPolicy is SchedulingPolicy.Interleaving)
+            {
+                if (Monitor.SynchronizedBlock.TryLock(GetSyncObject(instance)))
                 {
-                    scope.Dispose();
+                    return true;
                 }
+
+                if (millisecondsTimeout is 0)
+                {
+                    return false;
+                }
+
+                if (millisecondsTimeout > 0)
+                {
+                    runtime.NotifyAssertionFailure(
+                        "Invoking 'Lock.TryEnter' with a finite timeout is not supported in systematic testing.");
+                    return false;
+                }
+
+                Monitor.SynchronizedBlock.Lock(GetSyncObject(instance));
+                return true;
+            }
+
+            DelayOperation(runtime);
+            return instance.TryEnter(millisecondsTimeout);
+        }
+
+        /// <summary>
+        /// Tries to acquire the lock within the specified timeout.
+        /// </summary>
+        public static bool TryEnter(SystemLock instance, TimeSpan timeout)
+        {
+            if (instance is null)
+            {
+                throw new NullReferenceException();
+            }
+
+            long totalMilliseconds = (long)timeout.TotalMilliseconds;
+            if (totalMilliseconds < -1 || totalMilliseconds > int.MaxValue)
+            {
+                throw new ArgumentOutOfRangeException(nameof(timeout));
+            }
+
+            return TryEnter(instance, (int)totalMilliseconds);
+        }
+
+        /// <summary>
+        /// Releases the lock.
+        /// </summary>
+        public static void Exit(SystemLock instance)
+        {
+            var runtime = CoyoteRuntime.Current;
+            if (runtime.SchedulingPolicy is SchedulingPolicy.Interleaving)
+            {
+                var block = Monitor.SynchronizedBlock.Find(GetSyncObject(instance));
+                if (block is null || !block.IsEntered())
+                {
+                    throw new SystemSynchronizationLockException();
+                }
+
+                block.Exit();
+            }
+            else
+            {
+                instance.Exit();
+            }
+        }
+
+        /// <summary>
+        /// Checks the receiver before binding a controlled lock delegate.
+        /// </summary>
+        public static SystemLock CheckDelegateTarget(SystemLock instance)
+        {
+            if (instance is null)
+            {
+                throw new ArgumentException("Delegate to an instance method cannot have null 'this'.");
+            }
+
+            return instance;
+        }
+
+        private static object GetSyncObject(SystemLock instance)
+        {
+            if (instance is null)
+            {
+                throw new NullReferenceException();
+            }
+
+            return SyncObjects.GetValue(instance, _ => new object());
+        }
+
+        private static void DelayOperation(CoyoteRuntime runtime)
+        {
+            if (runtime.SchedulingPolicy is SchedulingPolicy.Fuzzing &&
+                runtime.TryGetExecutingOperation(out ControlledOperation current))
+            {
+                runtime.DelayOperation(current);
             }
         }
     }

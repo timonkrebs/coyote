@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Description>Tests for actor bug finding.</Description>
     <AssemblyName>Microsoft.Coyote.Tests.Actors.BugFinding</AssemblyName>
@@ -8,9 +8,8 @@
     <NetStandard2Supported>false</NetStandard2Supported>
     <Framework462Supported>false</Framework462Supported>
     <Framework472Supported>true</Framework472Supported>
-    <Net8Supported>false</Net8Supported>
     <IsPackable>false</IsPackable>
-    <NoWarn>$(NoWarn),1591,1998,xUnit1030,xUnit1031,xUnit1051</NoWarn>
+    <NoWarn>$(NoWarn),1591,1998,xUnit2020,xUnit1030,xUnit1031,xUnit1051</NoWarn>
   </PropertyGroup>
   <Import Project="..\..\Common\build.props" />
   <Import Project="..\..\Common\key.props" />

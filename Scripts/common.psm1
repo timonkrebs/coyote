@@ -23,7 +23,7 @@ function Invoke-CoyoteTool([String]$cmd, [String]$dotnet, [String]$framework, [S
         $command = "$coyote $cmd $target"
     }
 
-    if ($cmd -eq "rewrite" -and $framework -eq "net462" -and $IsWindows) {
+    if ($cmd -eq "rewrite" -and $framework -ne "net11.0" -and $framework -ne "net10.0" -and $framework -ne "net8.0" -and $IsWindows) {
         # NOTE: Mono.Cecil cannot sign assemblies on unix platforms.
         $command = "$command -snk $key"
     }
@@ -63,15 +63,12 @@ function Invoke-DotnetTest([String]$dotnet, [String]$project, [String]$target, [
     }
 
     $command = "test $target -f $framework --no-build -v $verbosity --logger 'trx' --blame --blame-crash"
-    if ($framework -eq "net8.0") {
-        # The secondary .NET target only exists in 'TargetFrameworks' when
-        # BUILD_NET8 is set (see Common/build.props), so it must also be set
-        # when evaluating the project for 'dotnet test', otherwise the run
-        # silently executes zero tests.
-        $command = "$command /p:BUILD_NET8=yes"
-    } elseif ($framework -eq "net472") {
-        # Same for the .NET Framework target of the test projects, which rides
-        # the BUILD_NET462 opt-in (see Common/build.props).
+    if ($framework -eq "net472") {
+        # The .NET Framework target of the test projects only exists in
+        # 'TargetFrameworks' when BUILD_NET462 is set (it rides the same opt-in
+        # as the net462 target of the products, see Common/build.props), so it
+        # must also be set when evaluating the project for 'dotnet test',
+        # otherwise the run silently executes zero tests.
         $command = "$command /p:BUILD_NET462=yes"
     }
 
@@ -106,34 +103,21 @@ function Invoke-DotnetTest([String]$dotnet, [String]$project, [String]$target, [
         exit 1
     }
 
-    $elapsed = (Get-Date) - $start_time
-    $elapsed_text = if ($elapsed.TotalMinutes -ge 1) { "{0:N1} min" -f $elapsed.TotalMinutes } else { "{0:N0} s" -f $elapsed.TotalSeconds }
     $trx = $results | Sort-Object LastWriteTime | Select-Object -Last 1
     $counters = Get-TestResultCounters -path $trx.FullName
     if ($null -eq $counters) {
         Write-Comment -prefix "....." -text "Unable to parse the test counters from '$($trx.Name)'." -color "yellow"
     } else {
-        Write-Comment -prefix "....." -text "Executed $($counters.executed) tests in ${elapsed_text}: $($counters.passed) passed, $($counters.failed) failed" -color "green"
+        Write-Comment -prefix "....." -text "Executed $($counters.executed) tests: $($counters.passed) passed, $($counters.failed) failed" -color "green"
         foreach ($failed_test in $counters.failedTests) {
             Write-Comment -prefix "....." -text "Failed: $failed_test" -color "red"
         }
 
-        # Report the slowest tests so a slow CI leg can be attributed without
-        # digging through the (very verbose) test log.
-        foreach ($slow_test in $counters.slowestTests) {
-            Write-Comment -prefix "....." -text ("Slowest: {0:N1}s {1}" -f $slow_test.Seconds, $slow_test.Name)
-        }
-
         if ($env:GITHUB_STEP_SUMMARY) {
-            "| $project | $framework | $($counters.total) | $($counters.passed) | $($counters.failed) | $($counters.notExecuted) | $elapsed_text |" | `
+            "| $project | $framework | $($counters.total) | $($counters.passed) | $($counters.failed) | $($counters.notExecuted) |" | `
                 Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
             foreach ($failed_test in $counters.failedTests) {
-                "| ``$failed_test`` | $framework | failed | | | | |" | `
-                    Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
-            }
-
-            foreach ($slow_test in $counters.slowestTests) {
-                ("| &nbsp;&nbsp;slowest: ``{0}`` | {1} | | | | | {2:N1} s |" -f $slow_test.Name, $framework, $slow_test.Seconds) | `
+                "| ``$failed_test`` | $framework | failed | | | |" | `
                     Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
             }
         }
@@ -151,7 +135,6 @@ function Invoke-DotnetTest([String]$dotnet, [String]$project, [String]$target, [
 function Get-TestResultCounters([String]$path) {
     $counters = $null
     $failed_tests = @()
-    $durations = [System.Collections.Generic.List[object]]::new()
     try {
         $reader = [System.Xml.XmlReader]::Create($path)
         try {
@@ -162,18 +145,9 @@ function Get-TestResultCounters([String]$path) {
 
                 if ($reader.LocalName -eq "UnitTestResult") {
                     # The result elements precede the summary, so collect the
-                    # failed test names and the durations in the same
-                    # forward-only pass.
-                    $test_name = $reader.GetAttribute("testName")
+                    # failed test names in the same forward-only pass.
                     if ($reader.GetAttribute("outcome") -eq "Failed") {
-                        $failed_tests += $test_name
-                    }
-
-                    $duration = $reader.GetAttribute("duration")
-                    if ($duration) {
-                        $seconds = [TimeSpan]::Parse($duration, [System.Globalization.CultureInfo]::InvariantCulture).TotalSeconds
-                        $short_name = $test_name -replace '^Microsoft\.Coyote\.', ''
-                        $durations.Add([pscustomobject]@{ Name = $short_name; Seconds = $seconds })
+                        $failed_tests += $reader.GetAttribute("testName")
                     }
                 } elseif ($reader.LocalName -eq "Counters") {
                     $counters = @{
@@ -183,7 +157,6 @@ function Get-TestResultCounters([String]$path) {
                         failed = $reader.GetAttribute("failed")
                         notExecuted = $reader.GetAttribute("notExecuted")
                         failedTests = $failed_tests
-                        slowestTests = @($durations | Sort-Object Seconds -Descending | Select-Object -First 5)
                     }
                     break
                 }
@@ -279,11 +252,14 @@ function FindDotNetSdkVersion([String]$dotnet_sdk_path) {
 }
 
 # Finds the dotnet runtime version.
-function FindDotNetRuntimeVersion([String]$dotnet_runtime_path) {
-    $globalJson = Join-Path -Path $PSScriptRoot -ChildPath ".." -AdditionalChildPath @("global.json")
-    $json = Get-Content $globalJson | Out-String | ConvertFrom-Json
-    $global_version = $json.sdk.version
-    return FindMatchingVersion -path $dotnet_runtime_path -version $global_version
+function FindDotNetRuntimeVersion([String]$dotnet_runtime_path, [version]$version) {
+    if ($null -eq $version) {
+        $globalJson = Join-Path -Path $PSScriptRoot -ChildPath ".." -AdditionalChildPath @("global.json")
+        $json = Get-Content $globalJson | Out-String | ConvertFrom-Json
+        $version = $json.sdk.version
+    }
+
+    return FindMatchingVersion -path $dotnet_runtime_path -version $version
 }
 
 # Searches the specified directory for the closest match for the given version.

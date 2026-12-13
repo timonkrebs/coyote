@@ -1,14 +1,22 @@
 # Plan: Upgrade Coyote to .NET 10
 
-> **Status:** Phases 0–4 are complete — the CI modernization landed in #3 and
-> the `net10.0` upgrade in #4 (History.md and the signing pipeline included).
-> The documentation sweep completes the remainder of Phase 5; the
-> `version.props` bump to `1.8.0` happens at release time.
-
 This document is the implementation plan for moving Coyote's primary target
 framework from .NET 8 to .NET 10 (LTS, released November 2025, supported until
 November 2028), following the same playbook used for the .NET 6 → .NET 8
 upgrade in v1.7.11 (#507).
+
+> **Status after the rebase onto upstream `1.8.0`.** After this plan was
+> written and executed on this fork, `microsoft/coyote` shipped its own
+> .NET 10 compatibility work, `net11.0` support, a modernized CI pipeline
+> and the `1.8.0` release. The fork has since been rebased onto that
+> release, and wherever both sides implemented the same thing the fork's
+> commits were dropped in favor of upstream's. Phases 0–5 below, and
+> follow-up items 1–3 in section 7, are therefore provided by upstream
+> now, in upstream's shape — for example `net11.0` is the primary target
+> with `net10.0` and `net8.0` built alongside it, and `global.json` pins
+> the .NET 11 SDK. The sections below are kept as the record of the plan
+> as it was written; section 7 tracks what this fork carries on top of
+> upstream and what remains open.
 
 ## 1. Goals
 
@@ -330,46 +338,38 @@ Items 1–5 carry the context gathered while executing the upgrade (#3, #4).
    value, so the rewriting pass must handle the `EnterScope`/`Dispose` pair
    rather than a plain method-call substitution. Add bug-finding tests
    mirroring the existing `Monitor` tests.
-   **Status: delivered** (`Rewriting.Types.Threading.Lock`, keyed on a
-   per-instance surrogate so `Lock` and `Monitor` synchronization on the same
-   instance stay independent, as at runtime). Residual fidelity gap, shared
-   with the `Monitor` model: `TryEnter` and the timeout overloads are modeled
-   as blocking acquires that always succeed, so failed-probe fallback paths
-   are never explored. Giving both models a genuine nonblocking probe needs a
-   `SynchronizedBlock.TryLock` that consults ownership at a scheduling point
-   instead of waiting; out-of-LIFO disposal of manually held `Lock.Scope`s is
-   likewise not modeled (controlled scopes carry no lock identity).
+   **Status: delivered by upstream** in `1.8.0`, as the
+   `Rewriting.Types.Threading.Lock` model; this fork's own model was dropped
+   in the rebase.
 2. **Intercept the newer `Interlocked` overloads.** .NET 9+ added
    `Interlocked.Exchange`/`CompareExchange` overloads for small integer types
-   (`byte`, `sbyte`, `short`, `ushort`) and removed the reference-type
-   constraint from the generic pair (no new `And`/`Or` overloads exist — an
-   earlier revision of this item claimed otherwise). The existing
-   `Rewriting.Types.Threading.Interlocked` model did not cover them, so those
-   operations were invisible to race checking.
-   **Status: delivered** (eight small-int overloads plus unconstrained
-   generics on net10.0; lost-update detection tests pin the interception).
+   (`byte`, `sbyte`, `short`, `ushort`, plus widened `And`/`Or` coverage).
+   The existing `Rewriting.Types.Threading.Interlocked` model does not cover
+   them, so those operations are invisible to race checking. Extend the model
+   and its tests.
+   **Status: delivered by upstream** in `1.8.0` (the small-integer overloads
+   and the generic pair without its former reference-type constraint; no new
+   `And`/`Or` overloads exist, contrary to what this item first claimed).
 3. **Model `Task.WhenEach`.** .NET 9+ added
    `Task.WhenEach(...)` returning `IAsyncEnumerable<Task>`/`Task<T>` streams;
    systematic testing should control its scheduling the way `WhenAny`/
-   `WhenAll` are modeled today.
-   **Status: delivered** (all six overloads; the model yields tasks in
-   completion order via the same controlled wait `WaitAny` uses, so every
-   consumer await resolves inline on a completed value and completion orders
-   are explored — pinned by a test that requires both orders to be found).
+   `WhenAll` are modeled today. Extend `Rewriting.Types.Threading.Tasks` and
+   add exploration tests.
+   **Status: delivered by upstream** in `1.8.0`; this fork's own model was
+   dropped in the rebase.
 4. **Migrate the test suites to xunit v3 (or ≥ 2.6).** Blocked on a
    behavioral change: newer xunit rejects `Timeout` on synchronous test
    methods ("Tests marked with Timeout are only supported for async tests"),
    and this repository applies `[Fact(Timeout = 5000)]` to hundreds of
-   synchronous tests. The upgrade therefore pinned xunit core to `v2.4.2`
-   while bumping only the VS adapter to `v2.8.2` (required because VSTest 18
-   in the .NET 10 SDK rejects the 2.4.5 adapter — missing `LogRaw`).
-   **Status: delivered in full.** The "≥ 2.6" half converted the 1,097
+   synchronous tests. Upstream's `1.8.0` therefore stops at xunit `v2.6.2`
+   with the `v2.5.4` VS adapter, a version that still tolerates it. The
+   migration needs the sync `Timeout` facts converted to async (or the
+   timeouts dropped), after which xunit core, the adapter, and the analyzers
+   can move forward together.
+   **Status: delivered in full.** The "≥ 2.6" half converted the 1,367
    synchronous `Timeout` facts to `async Task` (bodies unchanged and still
-   synchronous, `CS1998` suppressed per test project; the timeouts stay the
-   best-effort guard they always were, since a synchronously-blocking body
-   never returns control for the runner's watchdog — enforcement would need
-   `await Task.Run(...)` bodies, a deliberate behavioral decision left out
-   here). The **v3** half then moved the test-only .NET Framework target
+   synchronous, `CS1998` suppressed per test project) and moved xunit core to
+   `v2.9.3`. The **v3** half then moved the test-only .NET Framework target
    from `net462` to `net472` (v3's minimum; products keep `net462`, both
    riding the same `BUILD_NET462` opt-in) and the suites to `xunit.v3`
    `3.2.2`: the six runnable test projects reference the metapackage plus
@@ -387,18 +387,17 @@ Items 1–5 carry the context gathered while executing the upgrade (#3, #4).
    rewrite steps use dedicated `rewrite.netfx.coyote.json` configs invoked
    with the `net462` CLI (the tool has no `net472` build, and the config
    token would otherwise resolve from the CLI's own framework). One genuine
-   semantics change surfaced empirically: v2 raced the timeout only against
-   the test's returned task, so a body that ran synchronously (as these
-   suites' explorations do) could never trip it — v3 instead enforces
-   `Timeout` in wall-clock terms for every Task-returning test. Several
-   explorations legitimately run past the old, decorative `5000` values
-   (fuzzing injects real delays, liveness challenges explore many
-   iterations), so all 1,173 timeouts are now a uniform `300000`: a genuine
-   hang guard at last (a stuck test fails in five minutes instead of riding
-   the job timeout) with ample headroom for loaded CI runners. The
-   `xUnit1028`-suppressed `Task<int>`-returning rewriting specimen still
-   executes under v3. A second netfx-only discovery: v3's dependency chain
-   (`xunit.v3` → `xunit.v3.core.mtp-v1` → `Microsoft.Testing.Extensions.Telemetry`)
+   semantics change: v2 raced the timeout only against the test's returned
+   task, so a body that ran synchronously (as these suites' explorations do)
+   could never trip it — v3 instead enforces `Timeout` in wall-clock terms
+   for every Task-returning test. Several explorations legitimately run past
+   the old, decorative `5000` values (fuzzing injects real delays, liveness
+   challenges explore many iterations), so all 1,447 timeouts are now a
+   uniform `300000`: a genuine hang guard at last (a stuck test fails in
+   five minutes instead of riding the job timeout) with ample headroom for
+   loaded CI runners.
+   A netfx-only wrinkle: v3's dependency chain (`xunit.v3` →
+   `xunit.v3.core.mtp-v1` → `Microsoft.Testing.Extensions.Telemetry`)
    references `Microsoft.ApplicationInsights` `2.23.0`, while the product
    pinned `2.20.0` and won NuGet's nearest-wins resolution — so the net472
    test projects deployed the 2.20 assembly with generated binding
@@ -407,52 +406,20 @@ Items 1–5 carry the context gathered while executing the upgrade (#3, #4).
    failed the load. The product pin moved to `2.23.0` to align the graph.
 5. **Modernize the `Raft.Azure` sample off `Microsoft.Azure.ServiceBus`.**
    The package is retired and pulls vulnerable `IdentityModel` 5.4.0
-   transitives, which the .NET 10 SDK's transitive NuGet audit flags; the
-   samples currently work around this with `NuGetAuditMode=direct` in
-   `Samples/Common/build.props`. Port the sample to
-   `Azure.Messaging.ServiceBus`, then remove the audit-mode override.
+   transitives, which the SDK's transitive NuGet audit flags; upstream's
+   `1.8.0` overrides them with direct `IdentityModel` `5.7.0` pins in the
+   sample project. Port the sample to `Azure.Messaging.ServiceBus`, then
+   remove the pins.
    **Status: delivered.** The port is mechanical (`TopicClient` →
    `ServiceBusSender`, `MessageReceiver` → `ServiceBusReceiver` owned by a
    `ServiceBusClient`, `ManagementClient` → `ServiceBusAdministrationClient`,
    `Message.Label` → `ServiceBusMessage.Subject`) and wire-compatible: `To`,
    `ReplyTo` and the subject map to the same AMQP fields the old client
-   used. The audit override is gone from `Samples/Common/build.props`, and
-   the equivalent override in `Tools/BenchmarkRunner` turned out to be
-   misattributed to Service Bus — its advisories (`System.ServiceModel.*`
-   4.5.0, GHSA-p9wx-v264-q34p) came from `Microsoft.Azure.Cosmos` 3.10.1
-   transitives, resolved by moving to 3.12.0 (the version the samples
-   already use, which the audit accepts). The full transitive NuGet audit
-   is now active repository-wide with no overrides.
+   used. The `IdentityModel` pins are gone from the sample project along
+   with the retired package.
 6. Migrate `System.CommandLine` beta4 → stable 2.0 (breaking API changes).
-   **Status: delivered** (`2.0.10` across the `coyote` CLI, its tool wrapper
-   and `GenDoc`). The GA API replaced the builder pipeline with
-   `ParserConfiguration` + `RootCommand.Parse(...)`, `SetHandler`/
-   `InvocationContext` with `SetAction(parseResult => ...)` (actions resolve
-   at invoke time, so the parse-first-attach-handlers-later flow survives),
-   `AddValidator`/`ErrorMessage` with `Validators`/`AddError`,
-   `AddGlobalOption` with `Option.Recursive`, and prefixed option names
-   (`Option.Name` is now `--verbosity`), which the parser normalizes to keep
-   its prefix-less lookup tables. Help and version requests now materialize
-   as parse-time actions and are handled explicitly — including preserving
-   the historical nonzero exit code for `--version`. One behavioral trap
-   caught empirically: a bare `-v` (zero-or-one arity) now yields the
-   option's default value rather than `null`, so the documented
-   "skipping the level means info" behavior keys off the token count.
-   Verified end-to-end: help/version output, all validator classes
-   (extension, existence, allowed values, prerequisite, exclusive), a real
-   `coyote test` run with option flow into `Configuration`, `coyote rewrite`
-   of an assembly, and byte-identical IL-diff logs before and after the
-   migration (the CI baselines are unaffected).
-7. Replace `Microsoft.CodeAnalysis.FxCopAnalyzers` with NetAnalyzers; raise
-   `LangVersion` beyond 10.0.
+7. Replace `Microsoft.CodeAnalysis.FxCopAnalyzers` with NetAnalyzers.
+   (Upstream's `1.8.0` already raised `LangVersion` for the `net10.0` and
+   `net11.0` targets.)
 8. Drop `net8.0` secondary target after its EOL (November 2026).
 9. `StyleCop.Analyzers` 1.1.118 → 1.2.0-beta (needed only if LangVersion is raised).
-10. **Model `ConfiguredCancelableAsyncEnumerable`.** Rewritten user code that
-    consumes an async stream through `await foreach (... in xs.WithCancellation(ct))`
-    produces unverifiable IL today: the type rewriting maps the awaiter type the
-    compiler expects (`ConfiguredValueTaskAwaitable`) but not the
-    `ConfiguredCancelableAsyncEnumerable`/`Enumerator` that produces it, so the
-    rewritten call still returns the BCL struct and the stack types disagree
-    (caught by ilverify while testing `Task.WhenEach`; plain `await foreach` and
-    explicit `GetAsyncEnumerator(ct)` are unaffected). Add rewriting models for
-    the configured async-stream wrapper types.

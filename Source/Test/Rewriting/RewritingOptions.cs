@@ -308,7 +308,8 @@ namespace Microsoft.Coyote.Rewriting
             {
                 if (tokens[0] == ".NETCoreApp")
                 {
-                    resolvedTargetFramework = tokens[1] is "v10.0" ? "net10.0" :
+                    resolvedTargetFramework = tokens[1] is "v11.0" ? "net11.0" :
+                        tokens[1] is "v10.0" ? "net10.0" :
                         tokens[1] is "v8.0" ? "net8.0" :
                         resolvedTargetFramework;
                 }
@@ -332,10 +333,10 @@ namespace Microsoft.Coyote.Rewriting
         /// {
         ///     // The directory with the assemblies to rewrite. This path is relative
         ///     // to this configuration file.
-        ///     "AssembliesPath": "./bin/net10.0",
+        ///     "AssembliesPath": "./bin/net8.0",
         ///     // The output directory where rewritten assemblies are placed. This path
         ///     // is relative to this configuration file.
-        ///     "OutputPath": "./bin/net10.0/RewrittenBinaries",
+        ///     "OutputPath": "./bin/net8.0/RewrittenBinaries",
         ///     // The assemblies to rewrite. The paths are relative to 'AssembliesPath'.
         ///     "Assemblies": [
         ///         "Example.exe"

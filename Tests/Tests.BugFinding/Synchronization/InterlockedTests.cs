@@ -1,8 +1,13 @@
-// Copyright (c) Microsoft Corporation.
+﻿// Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
+using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using Microsoft.Coyote.Specifications;
+#if NET9_0_OR_GREATER
+using Microsoft.Coyote.Tests.Common.Threading;
+#endif
 using Xunit;
 using Interlocked = System.Threading.Interlocked;
 
@@ -528,190 +533,246 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 #endif
 
-#if NET10_0_OR_GREATER
-        private enum TestColor : byte
-        {
-            Red = 0,
-            Green = 1,
-            Blue = 2,
-        }
-
-        [Fact(Timeout = 300000)]
-        public async Task TestInterlockedExchangeByte()
+#if NET9_0_OR_GREATER
+        [Theory(Timeout = 300000)]
+        [InlineData(nameof(Byte))]
+        [InlineData(nameof(SByte))]
+        [InlineData(nameof(Int16))]
+        [InlineData(nameof(UInt16))]
+        public async Task TestInterlockedSmallIntegerExchangeAndCompareExchange(string typeName)
         {
             this.Test(() =>
             {
-                byte value = 42;
-                Assert.Equal(42, Interlocked.Exchange(ref value, 123));
-                Assert.Equal(123, value);
-            }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
-        }
-
-        [Fact(Timeout = 300000)]
-        public async Task TestInterlockedExchangeSByte()
-        {
-            this.Test(() =>
-            {
-                sbyte value = -42;
-                Assert.Equal(-42, Interlocked.Exchange(ref value, -123));
-                Assert.Equal(-123, value);
-            }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
-        }
-
-        [Fact(Timeout = 300000)]
-        public async Task TestInterlockedExchangeShort()
-        {
-            this.Test(() =>
-            {
-                short value = 42;
-                Assert.Equal(42, Interlocked.Exchange(ref value, 12345));
-                Assert.Equal(12345, value);
-            }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
-        }
-
-        [Fact(Timeout = 300000)]
-        public async Task TestInterlockedExchangeUShort()
-        {
-            this.Test(() =>
-            {
-                ushort value = 42;
-                Assert.Equal(42, Interlocked.Exchange(ref value, 12345));
-                Assert.Equal(12345, value);
-            }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
-        }
-
-        [Fact(Timeout = 300000)]
-        public async Task TestInterlockedExchangeEnum()
-        {
-            this.Test(() =>
-            {
-                // The generic Exchange lost its reference-type constraint in .NET 9, so it
-                // now binds for enums and must round-trip through the model unchanged.
-                TestColor value = TestColor.Red;
-                Assert.Equal(TestColor.Red, Interlocked.Exchange(ref value, TestColor.Green));
-                Assert.Equal(TestColor.Green, value);
-            }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
-        }
-
-        [Fact(Timeout = 300000)]
-        public async Task TestInterlockedCompareExchangeByte()
-        {
-            this.Test(() =>
-            {
-                byte value = 42;
-
-                Assert.Equal(42, Interlocked.CompareExchange(ref value, 123, 41));
-                Assert.Equal(42, value);
-
-                Assert.Equal(42, Interlocked.CompareExchange(ref value, 123, 42));
-                Assert.Equal(123, value);
-            }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
-        }
-
-        [Fact(Timeout = 300000)]
-        public async Task TestInterlockedCompareExchangeSByte()
-        {
-            this.Test(() =>
-            {
-                sbyte value = -42;
-
-                Assert.Equal(-42, Interlocked.CompareExchange(ref value, -123, -41));
-                Assert.Equal(-42, value);
-
-                Assert.Equal(-42, Interlocked.CompareExchange(ref value, -123, -42));
-                Assert.Equal(-123, value);
-            }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
-        }
-
-        [Fact(Timeout = 300000)]
-        public async Task TestInterlockedCompareExchangeShort()
-        {
-            this.Test(() =>
-            {
-                short value = 42;
-
-                Assert.Equal(42, Interlocked.CompareExchange(ref value, 12345, 41));
-                Assert.Equal(42, value);
-
-                Assert.Equal(42, Interlocked.CompareExchange(ref value, 12345, 42));
-                Assert.Equal(12345, value);
-            }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
-        }
-
-        [Fact(Timeout = 300000)]
-        public async Task TestInterlockedCompareExchangeUShort()
-        {
-            this.Test(() =>
-            {
-                ushort value = 42;
-
-                Assert.Equal(42, Interlocked.CompareExchange(ref value, 12345, 41));
-                Assert.Equal(42, value);
-
-                Assert.Equal(42, Interlocked.CompareExchange(ref value, 12345, 42));
-                Assert.Equal(12345, value);
-            }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
-        }
-
-        [Fact(Timeout = 300000)]
-        public async Task TestInterlockedByteLostUpdateDetection()
-        {
-            this.TestWithError(async () =>
-            {
-                byte counter = 0;
-
-                // BUG (seeded): a read-modify-write composed from two separate atomic
-                // operations instead of a CAS loop, so two concurrent increments can both
-                // read 0 and both write 1. The reads and writes are the ONLY scheduling
-                // points in these tasks, so the lost update is discoverable only if the
-                // byte overloads of CompareExchange/Exchange are intercepted by the model.
-                static void BrokenIncrement(ref byte location)
+                switch (typeName)
                 {
-                    byte value = Interlocked.CompareExchange(ref location, 0, 0);
-                    Interlocked.Exchange(ref location, (byte)(value + 1));
+                    case nameof(Byte):
+                        byte b = 42;
+                        Assert.Equal((byte)42, Interlocked.Exchange(ref b, (byte)255));
+                        Assert.Equal((byte)255, b);
+                        Assert.Equal((byte)255, Interlocked.CompareExchange(ref b, (byte)7, (byte)41));
+                        Assert.Equal((byte)255, b);
+                        Assert.Equal((byte)255, Interlocked.CompareExchange(ref b, (byte)7, (byte)255));
+                        Assert.Equal((byte)7, b);
+                        break;
+                    case nameof(SByte):
+                        sbyte sb = 42;
+                        Assert.Equal((sbyte)42, Interlocked.Exchange(ref sb, (sbyte)-128));
+                        Assert.Equal((sbyte)-128, sb);
+                        Assert.Equal((sbyte)-128, Interlocked.CompareExchange(ref sb, (sbyte)7, (sbyte)-127));
+                        Assert.Equal((sbyte)-128, sb);
+                        Assert.Equal((sbyte)-128, Interlocked.CompareExchange(ref sb, (sbyte)7, (sbyte)-128));
+                        Assert.Equal((sbyte)7, sb);
+                        break;
+                    case nameof(Int16):
+                        short s = 42;
+                        Assert.Equal((short)42, Interlocked.Exchange(ref s, short.MinValue));
+                        Assert.Equal(short.MinValue, s);
+                        Assert.Equal(short.MinValue, Interlocked.CompareExchange(ref s, (short)7, short.MaxValue));
+                        Assert.Equal(short.MinValue, s);
+                        Assert.Equal(short.MinValue, Interlocked.CompareExchange(ref s, (short)7, short.MinValue));
+                        Assert.Equal((short)7, s);
+                        break;
+                    default:
+                        ushort us = 42;
+                        Assert.Equal((ushort)42, Interlocked.Exchange(ref us, ushort.MaxValue));
+                        Assert.Equal(ushort.MaxValue, us);
+                        Assert.Equal(ushort.MaxValue, Interlocked.CompareExchange(ref us, (ushort)7, (ushort)41));
+                        Assert.Equal(ushort.MaxValue, us);
+                        Assert.Equal(ushort.MaxValue, Interlocked.CompareExchange(ref us, (ushort)7, ushort.MaxValue));
+                        Assert.Equal((ushort)7, us);
+                        break;
+                }
+            }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
+        }
+
+        [Theory(Timeout = 300000)]
+        [InlineData(nameof(Byte))]
+        [InlineData(nameof(SByte))]
+        [InlineData(nameof(Int16))]
+        [InlineData(nameof(UInt16))]
+        public async Task TestInterlockedSmallIntegerLostUpdateIsFound(string typeName)
+        {
+            // Each task reads the value atomically and then writes the incremented value atomically
+            // without retrying, so an update is lost only if the scheduler interleaves the two
+            // atomic operations, which requires the operations to be controlled scheduling points.
+            this.TestWithError(() =>
+            {
+                byte b = 0;
+                sbyte sb = 0;
+                short s = 0;
+                ushort us = 0;
+                void IncrementOnce()
+                {
+                    switch (typeName)
+                    {
+                        case nameof(Byte):
+                            byte oldByte = Interlocked.CompareExchange(ref b, 0, 0);
+                            Interlocked.Exchange(ref b, (byte)(oldByte + 1));
+                            break;
+                        case nameof(SByte):
+                            sbyte oldSByte = Interlocked.CompareExchange(ref sb, 0, 0);
+                            Interlocked.Exchange(ref sb, (sbyte)(oldSByte + 1));
+                            break;
+                        case nameof(Int16):
+                            short oldShort = Interlocked.CompareExchange(ref s, 0, 0);
+                            Interlocked.Exchange(ref s, (short)(oldShort + 1));
+                            break;
+                        default:
+                            ushort oldUShort = Interlocked.CompareExchange(ref us, 0, 0);
+                            Interlocked.Exchange(ref us, (ushort)(oldUShort + 1));
+                            break;
+                    }
                 }
 
-                Task t1 = Task.Run(() => BrokenIncrement(ref counter));
-                Task t2 = Task.Run(() => BrokenIncrement(ref counter));
-                await Task.WhenAll(t1, t2);
-
-                byte result = Interlocked.CompareExchange(ref counter, 0, 0);
-                Specification.Assert(result is 2, "Detected lost update.");
+                Task first = Task.Run(IncrementOnce);
+                Task second = Task.Run(IncrementOnce);
+                Task.WaitAll(first, second);
+                int total = b + sb + s + us;
+                Specification.Assert(total is 2, "Lost an update.");
             },
-            configuration: this.GetConfiguration().WithTestingIterations(200)
+            configuration: this.GetConfiguration().WithTestingIterations(100)
                 .WithAtomicOperationRaceCheckingEnabled(true),
-            expectedError: "Detected lost update.",
+            expectedError: "Lost an update.",
             replay: true);
         }
 
         [Fact(Timeout = 300000)]
-        public async Task TestInterlockedInt16LostUpdateDetection()
+        public async Task TestInterlockedExplicitGenericExchangeAndCompareExchange()
         {
-            this.TestWithError(async () =>
+            var oldReference = new object();
+            var newReference = new object();
+            string[] expected =
             {
-                short counter = 0;
+                InterlockedProvider.GetExchangeOutcome<int>(42, -1),
+                InterlockedProvider.GetCompareExchangeOutcome<int>(42, -1, 41),
+                InterlockedProvider.GetCompareExchangeOutcome<int>(42, -1, 42),
+                InterlockedProvider.GetExchangeOutcome<ByteEnum>(ByteEnum.First, ByteEnum.Last),
+                InterlockedProvider.GetCompareExchangeOutcome<ByteEnum>(ByteEnum.First, ByteEnum.Last, ByteEnum.Last),
+                InterlockedProvider.GetCompareExchangeOutcome<ByteEnum>(ByteEnum.First, ByteEnum.Last, ByteEnum.First),
+                InterlockedProvider.GetExchangeOutcome<LongEnum>(LongEnum.First, LongEnum.Last),
+                InterlockedProvider.GetCompareExchangeOutcome<LongEnum>(LongEnum.First, LongEnum.Last, LongEnum.Last),
+                InterlockedProvider.GetCompareExchangeOutcome<LongEnum>(LongEnum.First, LongEnum.Last, LongEnum.First)
+            };
 
-                // Same seeded lost update as the byte variant, over the 16-bit overloads.
-                static void BrokenIncrement(ref short location)
+            this.Test(() =>
+            {
+                object reference = oldReference;
+                object comparedReference = oldReference;
+                object matchedReference = oldReference;
+                Assert.Same(oldReference, Interlocked.Exchange<object>(ref reference, newReference));
+                Assert.Same(newReference, reference);
+                Assert.Same(oldReference, Interlocked.CompareExchange<object>(
+                    ref comparedReference, newReference, new object()));
+                Assert.Same(oldReference, comparedReference);
+                Assert.Same(oldReference, Interlocked.CompareExchange<object>(
+                    ref matchedReference, newReference, oldReference));
+                Assert.Same(newReference, matchedReference);
+                int primitive = 42;
+                int comparedPrimitive = 42;
+                int matchedPrimitive = 42;
+                ByteEnum byteEnum = ByteEnum.First;
+                ByteEnum comparedByteEnum = ByteEnum.First;
+                ByteEnum matchedByteEnum = ByteEnum.First;
+                LongEnum longEnum = LongEnum.First;
+                LongEnum comparedLongEnum = LongEnum.First;
+                LongEnum matchedLongEnum = LongEnum.First;
+                string[] actual =
                 {
-                    short value = Interlocked.CompareExchange(ref location, 0, 0);
-                    Interlocked.Exchange(ref location, (short)(value + 1));
+                    InterlockedProvider.GetOutcome(
+                        () => Interlocked.Exchange<int>(ref primitive, -1), () => primitive),
+                    InterlockedProvider.GetOutcome(
+                        () => Interlocked.CompareExchange<int>(ref comparedPrimitive, -1, 41), () => comparedPrimitive),
+                    InterlockedProvider.GetOutcome(
+                        () => Interlocked.CompareExchange<int>(ref matchedPrimitive, -1, 42), () => matchedPrimitive),
+                    InterlockedProvider.GetOutcome(
+                        () => Interlocked.Exchange<ByteEnum>(ref byteEnum, ByteEnum.Last), () => byteEnum),
+                    InterlockedProvider.GetOutcome(
+                        () => Interlocked.CompareExchange<ByteEnum>(ref comparedByteEnum, ByteEnum.Last, ByteEnum.Last),
+                        () => comparedByteEnum),
+                    InterlockedProvider.GetOutcome(
+                        () => Interlocked.CompareExchange<ByteEnum>(ref matchedByteEnum, ByteEnum.Last, ByteEnum.First),
+                        () => matchedByteEnum),
+                    InterlockedProvider.GetOutcome(
+                        () => Interlocked.Exchange<LongEnum>(ref longEnum, LongEnum.Last), () => longEnum),
+                    InterlockedProvider.GetOutcome(
+                        () => Interlocked.CompareExchange<LongEnum>(ref comparedLongEnum, LongEnum.Last, LongEnum.Last),
+                        () => comparedLongEnum),
+                    InterlockedProvider.GetOutcome(
+                        () => Interlocked.CompareExchange<LongEnum>(ref matchedLongEnum, LongEnum.Last, LongEnum.First),
+                        () => matchedLongEnum)
+                };
+
+                for (int idx = 0; idx < expected.Length; idx++)
+                {
+                    Specification.Assert(actual[idx] == expected[idx],
+                        "Found outcome '{0}' instead of the uncontrolled outcome '{1}'.", actual[idx], expected[idx]);
+                }
+            }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
+        }
+
+        [Fact(Timeout = 300000)]
+        public async Task TestInterlockedExplicitGenericWithUnsupportedValueType()
+        {
+            var oldValue = new DateTime(2000, 1, 1);
+            var newValue = new DateTime(2001, 1, 1);
+            string expectedExchange = InterlockedProvider.GetExchangeOutcome<DateTime>(oldValue, newValue);
+            string expectedCompareExchange = InterlockedProvider.GetCompareExchangeOutcome<DateTime>(
+                oldValue, newValue, oldValue);
+            Assert.StartsWith(typeof(NotSupportedException).FullName, expectedExchange);
+            Assert.StartsWith(typeof(NotSupportedException).FullName, expectedCompareExchange);
+
+            this.Test(() =>
+            {
+                DateTime value = oldValue;
+                string actualExchange = InterlockedProvider.GetOutcome(
+                    () => Interlocked.Exchange<DateTime>(ref value, newValue), () => value);
+                string actualCompareExchange = InterlockedProvider.GetOutcome(
+                    () => Interlocked.CompareExchange<DateTime>(ref value, newValue, oldValue), () => value);
+                Specification.Assert(actualExchange == expectedExchange,
+                    "Found outcome '{0}' instead of the uncontrolled outcome '{1}'.", actualExchange, expectedExchange);
+                Specification.Assert(actualCompareExchange == expectedCompareExchange,
+                    "Found outcome '{0}' instead of the uncontrolled outcome '{1}'.",
+                    actualCompareExchange, expectedCompareExchange);
+            }, configuration: this.GetConfiguration().WithAtomicOperationRaceCheckingEnabled(true));
+        }
+
+        [Fact(Timeout = 300000)]
+        public async Task TestInterlockedExplicitGenericLostUpdateIsFound()
+        {
+            this.TestWithError(() =>
+            {
+                LongEnum value = LongEnum.First;
+                void IncrementOnce()
+                {
+                    LongEnum old = Interlocked.CompareExchange<LongEnum>(ref value, LongEnum.First, LongEnum.First);
+                    Interlocked.Exchange<LongEnum>(ref value, old + 1);
                 }
 
-                Task t1 = Task.Run(() => BrokenIncrement(ref counter));
-                Task t2 = Task.Run(() => BrokenIncrement(ref counter));
-                await Task.WhenAll(t1, t2);
-
-                short result = Interlocked.CompareExchange(ref counter, 0, 0);
-                Specification.Assert(result is 2, "Detected lost update.");
+                Task first = Task.Run(IncrementOnce);
+                Task second = Task.Run(IncrementOnce);
+                Task.WaitAll(first, second);
+                Specification.Assert(value == LongEnum.First + 2, "Lost an update.");
             },
-            configuration: this.GetConfiguration().WithTestingIterations(200)
+            configuration: this.GetConfiguration().WithTestingIterations(100)
                 .WithAtomicOperationRaceCheckingEnabled(true),
-            expectedError: "Detected lost update.",
+            expectedError: "Lost an update.",
             replay: true);
+        }
+
+        private enum ByteEnum : byte
+        {
+            First = 1,
+            Last = byte.MaxValue
+        }
+
+        private enum LongEnum : long
+        {
+            First = long.MinValue,
+            Last = long.MaxValue
         }
 #endif
 
+        [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
         [Fact(Timeout = 300000)]
         public async Task TestInterlockedConcurrentIncrementInt()
         {

@@ -19,7 +19,10 @@ using Microsoft.Coyote.Logging;
 using Microsoft.Coyote.Rewriting;
 using Microsoft.Coyote.Runtime;
 using Microsoft.Coyote.Telemetry;
+using Microsoft.Coyote.Testing;
 using Microsoft.Coyote.Visualization;
+
+using SynchronizedBlock = Microsoft.Coyote.Rewriting.Types.Threading.Monitor.SynchronizedBlock;
 
 namespace Microsoft.Coyote.SystematicTesting
 {
@@ -50,12 +53,12 @@ namespace Microsoft.Coyote.SystematicTesting
         /// <summary>
         /// Set of callbacks to invoke at the start of each iteration.
         /// </summary>
-        private readonly ISet<Action<uint>> StartIterationCallbacks;
+        private readonly HashSet<Action<uint>> StartIterationCallbacks;
 
         /// <summary>
         /// Set of callbacks to invoke at the end of each iteration.
         /// </summary>
-        private readonly ISet<Action<uint>> EndIterationCallbacks;
+        private readonly HashSet<Action<uint>> EndIterationCallbacks;
 
         /// <summary>
         /// The scheduler used by the runtime during testing.
@@ -63,14 +66,34 @@ namespace Microsoft.Coyote.SystematicTesting
         internal OperationScheduler Scheduler { get; private set; }
 
         /// <summary>
+        /// The seed used to initialize the scheduler before any iteration advances it.
+        /// </summary>
+        private readonly uint InitialRandomSeed;
+
+        /// <summary>
+        /// The portfolio installed at startup, before any fallback to fuzzing.
+        /// </summary>
+        private readonly PortfolioStrategyInfo[] InitialPortfolio;
+
+        /// <summary>
+        /// The name of the initial exploration strategy, which is preserved if the scheduler falls back to fuzzing.
+        /// </summary>
+        private readonly string InitialStrategyName;
+
+        /// <summary>
         /// The profiler.
         /// </summary>
-        internal Profiler Profiler { get; private set; }
+        internal Profiler Profiler { get; }
 
         /// <summary>
         /// The testing task cancellation token source.
         /// </summary>
         private readonly CancellationTokenSource CancellationTokenSource;
+
+        /// <summary>
+        /// True if cancellation was requested by stopping the testing engine.
+        /// </summary>
+        private volatile bool IsStopRequested;
 
         /// <summary>
         /// Data structure containing information
@@ -198,9 +221,15 @@ namespace Microsoft.Coyote.SystematicTesting
 
             // Parse the trace if one is provided, and update any configuration values.
             this.Scheduler = OperationScheduler.Setup(configuration, prefixTrace);
+            this.InitialRandomSeed = this.Scheduler.ValueGenerator.Seed;
+            this.InitialPortfolio = this.Scheduler.GetPortfolioStrategies();
+            this.InitialStrategyName = this.InitialPortfolio is null ? this.Scheduler.GetStrategyName() : "portfolio";
 
             // Create a client for gathering and sending optional telemetry data.
             TelemetryClient = TelemetryClient.GetOrCreate(this.Configuration, this.LogWriter);
+
+            // Register to clean up the Monitor SynchronizedBlock cache.
+            this.RegisterEndIterationCallBack(_ => SynchronizedBlock.ResetCache());
         }
 
         /// <summary>
@@ -217,7 +246,7 @@ namespace Microsoft.Coyote.SystematicTesting
 
                 if (!this.IsTestRewritten())
                 {
-                    // TODO: eventually will throw an exception; we allow this for now.
+                    this.TestReport.RecordUnrewrittenTestAssembly();
                     this.LogWriter.LogError("... Assembly is not rewritten for testing, see {0}.", Documentation.LearnAboutRewritingUrl);
                 }
 
@@ -239,7 +268,7 @@ namespace Microsoft.Coyote.SystematicTesting
             {
                 if (this.CancellationTokenSource.IsCancellationRequested)
                 {
-                    this.LogWriter.LogWarning("... Test timed out.");
+                    this.LogWriter.LogWarning(this.IsStopRequested ? "... Test canceled." : "... Test timed out.");
                 }
             }
             catch (Exception ex)
@@ -256,13 +285,40 @@ namespace Microsoft.Coyote.SystematicTesting
                 else
                 {
                     this.LogWriter.LogError("... Test failed due to an internal '{0}' exception.", ex.GetType().FullName);
-                    this.TestReport.InternalErrors.Add(ex.ToString());
                 }
 
+                string error;
+                try
+                {
+                    error = ex.ToString();
+                }
+                catch (Exception)
+                {
+                    // Diagnostic formatting must not replace the original exception.
+                    error = null;
+                }
+
+                if (string.IsNullOrEmpty(error))
+                {
+                    error = ex.GetType().FullName ?? ex.GetType().Name;
+                }
+
+                this.TestReport.RecordInternalError(error);
                 ExceptionDispatchInfo.Capture(ex).Throw();
             }
             finally
             {
+                if (this.Configuration.TestingTimeout > 0)
+                {
+                    // Disarm the timeout so it cannot cancel the engine after normal completion.
+                    this.CancellationTokenSource.CancelAfter(Timeout.Infinite);
+                }
+
+                if (this.CancellationTokenSource.IsCancellationRequested)
+                {
+                    this.TestReport.RecordExplorationTermination(this.IsStopRequested);
+                }
+
                 this.Profiler.StopMeasuringExecutionTime();
             }
 
@@ -339,6 +395,10 @@ namespace Microsoft.Coyote.SystematicTesting
                     {
                         ExceptionDispatchInfo.Capture(innerException).Throw();
                     }
+                    else if (!this.CancellationTokenSource.IsCancellationRequested)
+                    {
+                        this.TestReport.RecordExecutionInterruption();
+                    }
                 }
             }, this.CancellationTokenSource.Token);
         }
@@ -359,6 +419,7 @@ namespace Microsoft.Coyote.SystematicTesting
             if (!this.Scheduler.InitializeNextIteration(iteration, iterationLogWriter))
             {
                 // The next iteration cannot run, so stop exploring.
+                this.TestReport.RecordExplorationExhaustion();
                 return false;
             }
 
@@ -454,26 +515,45 @@ namespace Microsoft.Coyote.SystematicTesting
         /// </summary>
         public void Stop()
         {
+            this.IsStopRequested = true;
             this.CancellationTokenSource.Cancel();
         }
 
         /// <summary>
         /// Returns a report with the testing results.
         /// </summary>
-        public string GetReport()
+        public string GetReport() => this.GetReport(this.TestReport.CreateSnapshot());
+
+        /// <summary>
+        /// Returns the testing results from the specified report snapshot.
+        /// </summary>
+        internal string GetReport(TestReport snapshot)
         {
             if (this.Scheduler.IsReplaying)
             {
                 StringBuilder report = new StringBuilder();
-                report.AppendFormat("... Reproduced {0} bug{1}{2}.", this.TestReport.NumOfFoundBugs,
-                    this.TestReport.NumOfFoundBugs is 1 ? string.Empty : "s",
+                report.AppendFormat("... Reproduced {0} bug{1}{2}.", snapshot.NumOfFoundBugs,
+                    snapshot.NumOfFoundBugs is 1 ? string.Empty : "s",
                     Debugger.IsAttached ? string.Empty : " (use --break to attach the debugger)");
                 report.AppendLine();
                 return report.ToString();
             }
 
-            return this.TestReport.GetText(this.Configuration, "...");
+            return snapshot.GetText(snapshot.Configuration ?? this.Configuration, "...");
         }
+
+        /// <summary>
+        /// Returns a machine-readable report of the test run in JSON format. The report includes
+        /// the exploration verdict, statistics, bug reports and uncontrolled invocations.
+        /// </summary>
+        public string GetJsonReport() => this.CreateJsonReport(this.TestReport.CreateSnapshot(), Array.Empty<string>()).ToJson();
+
+        /// <summary>
+        /// Creates a machine-readable report of the test run that lists the specified emitted report paths.
+        /// </summary>
+        private JsonTestReport CreateJsonReport(TestReport snapshot, IEnumerable<string> reportPaths) => JsonTestReport.Create(
+            snapshot, snapshot.Configuration, this.TestMethodInfo.Name, this.TestMethodInfo.Assembly,
+            this.IsTestRewritten(), this.InitialStrategyName, this.InitialPortfolio, this.InitialRandomSeed, this.Profiler.Results(), reportPaths);
 
         /// <summary>
         /// Throws either an <see cref="AssertionFailureException"/>, if a bug was found,
@@ -496,7 +576,13 @@ namespace Microsoft.Coyote.SystematicTesting
         /// Tries to emit the available reports to the specified directory with the given file name,
         /// and returns the paths of all emitted reports.
         /// </summary>
-        public bool TryEmitReports(string directory, string fileName, out IEnumerable<string> reportPaths)
+        public bool TryEmitReports(string directory, string fileName, out IEnumerable<string> reportPaths) =>
+            this.TryEmitReports(directory, fileName, this.TestReport.CreateSnapshot(), out reportPaths);
+
+        /// <summary>
+        /// Emits reports using the specified snapshot of the testing results.
+        /// </summary>
+        internal bool TryEmitReports(string directory, string fileName, TestReport snapshot, out IEnumerable<string> reportPaths)
         {
             var paths = new List<string>();
             if (!this.Configuration.RunTestIterationsToCompletion)
@@ -512,7 +598,7 @@ namespace Microsoft.Coyote.SystematicTesting
 
             if (!this.Configuration.RunTestIterationsToCompletion)
             {
-                if (this.Configuration.IsXmlLogEnabled)
+                if (this.Configuration.IsXmlLogEnabled && this.XmlLog != null)
                 {
                     string xmlPath = Path.Combine(directory, fileName + ".trace.xml");
                     File.WriteAllText(xmlPath, this.XmlLog.ToString());
@@ -529,7 +615,7 @@ namespace Microsoft.Coyote.SystematicTesting
 
                 // Emit the trace visualization, if it exists.
                 if (this.Configuration.IsTraceAnalysisEnabled &&
-                    this.Scheduler.Graph.Length > 0 && this.TestReport.NumOfFoundBugs > 0)
+                    this.Scheduler.Graph.Length > 0 && snapshot.NumOfFoundBugs > 0)
                 {
                     string visualTracePath = Path.Combine(directory, fileName + ".trace.dgml");
                     File.WriteAllText(visualTracePath, TraceVisualizer.Visualize(this.Scheduler.Graph, TraceVisualizer.Layout.Trace));
@@ -537,7 +623,7 @@ namespace Microsoft.Coyote.SystematicTesting
                 }
 
                 if (this.Configuration.IsActorTraceVisualizationEnabled &&
-                    this.LastCoverageGraph != null && this.TestReport.NumOfFoundBugs > 0)
+                    this.LastCoverageGraph != null && snapshot.NumOfFoundBugs > 0)
                 {
                     // TODO: combine with the new ExecutionGraphVisualizer capability.
                     string graphPath = Path.Combine(directory, fileName + ".actors.trace.dgml");
@@ -547,11 +633,19 @@ namespace Microsoft.Coyote.SystematicTesting
             }
 
             // Emit the uncontrolled invocations report, if it exists.
-            if (this.TestReport.UncontrolledInvocations.Count > 0)
+            if (snapshot.UncontrolledInvocations.Count > 0)
             {
                 string reportPath = Path.Combine(directory, fileName + ".uncontrolled.json");
-                File.WriteAllText(reportPath, UncontrolledInvocationsReport.ToJSON(this.TestReport.UncontrolledInvocations));
+                File.WriteAllText(reportPath, UncontrolledInvocationsReport.ToJSON(snapshot.UncontrolledInvocations));
                 paths.Add(reportPath);
+            }
+
+            // Emit the machine-readable JSON report, which also lists the reports emitted above.
+            if (this.Configuration.IsJsonReportEnabled)
+            {
+                string jsonReportPath = Path.Combine(directory, fileName + ".report.json");
+                File.WriteAllText(jsonReportPath, this.CreateJsonReport(snapshot, paths).ToJson());
+                paths.Add(jsonReportPath);
             }
 
             reportPaths = paths;
@@ -614,6 +708,10 @@ namespace Microsoft.Coyote.SystematicTesting
         {
             TestReport report = new TestReport(this.Configuration);
             runtime.PopulateTestReport(report);
+            if (this.Scheduler.IsReplaying && runtime.ExecutionStatus is ExecutionStatus.PathExplored && report.InternalErrors.Count is 0)
+            {
+                report.RecordCompletedReplayPaths();
+            }
 
             var coverageInfo = runtime.BuildCoverageInfo();
             report.CoverageInfo.Merge(coverageInfo);

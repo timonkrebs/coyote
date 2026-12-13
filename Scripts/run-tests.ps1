@@ -2,8 +2,8 @@
 # Licensed under the MIT License.
 
 param(
-    [ValidateSet("net10.0", "net8.0", "net472")]
-    [string]$framework = "net10.0",
+    [ValidateSet("net11.0", "net10.0", "net8.0", "net472")]
+    [string]$framework = "net11.0",
     [ValidateSet("all", "runtime", "rewriting", "testing", "actors", "actors-testing", "tools")]
     [string]$test = "all",
     [string]$filter = "",
@@ -30,7 +30,6 @@ $targets = [ordered]@{
 $dotnet = "dotnet"
 $dotnet_runtime_path = FindDotNetRuntimePath -dotnet $dotnet -runtime "NETCore"
 $aspnet_runtime_path = FindDotNetRuntimePath -dotnet $dotnet -runtime "AspNetCore"
-$runtime_version = FindDotNetRuntimeVersion -dotnet_runtime_path $dotnet_runtime_path
 
 # Restore the local ilverify tool.
 # NOTE: do NOT clear the NuGet caches here ('dotnet nuget locals all --clear'):
@@ -39,20 +38,14 @@ $runtime_version = FindDotNetRuntimeVersion -dotnet_runtime_path $dotnet_runtime
 # packages, which silently turns every 'dotnet test --no-build' invocation
 # below into a no-op that executes zero tests but still exits successfully.
 &dotnet tool restore
-# NOTE: the explicit install below is NOT redundant: the tool manifest also
-# lists 'microsoft.coyote.cli', whose mapped NuGet feed (./bin/nuget) only
-# exists on Windows where the packages are packed. On other platforms the
-# restore above fails on that package, which leaves 'ilverify' unavailable,
-# so it must be installed explicitly (its own feed is nuget.org).
-&dotnet tool install dotnet-ilverify --version 10.0.10
 &dotnet tool list
-$ilverify = "dotnet ilverify"
+$ilverify = "dotnet tool run ilverify"
 
 [System.Environment]::SetEnvironmentVariable('COYOTE_CLI_TELEMETRY_OPTOUT', '1')
 
 # Publish a results table to the GitHub Actions job summary, if available.
 if ($env:GITHUB_STEP_SUMMARY) {
-    "### Coyote test results`n`n| Project | Framework | Total | Passed | Failed | Skipped | Time |`n|---|---|---|---|---|---|---|" | `
+    "### Coyote test results`n`n| Project | Framework | Total | Passed | Failed | Skipped |`n|---|---|---|---|---|---|" | `
         Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
 }
 
@@ -71,14 +64,21 @@ foreach ($kvp in $targets.GetEnumerator()) {
         }
 
         $target = "$PSScriptRoot/../Tests/$($kvp.Value)/$($kvp.Value).csproj"
-        if ($f -eq "net10.0") {
+        if ($f -eq "net11.0" -or $f -eq "net10.0" -or $f -eq "net8.0") {
+            $runtime_version = FindDotNetRuntimeVersion -dotnet_runtime_path $dotnet_runtime_path `
+                -version $f.Substring(3)
             $AssemblyName = GetAssemblyName($target)
-            $command = [IO.Path]::Combine($PSScriptRoot, "..", "Tests", $($kvp.Value), "bin", "net10.0", "$AssemblyName.dll")
+            $command = [IO.Path]::Combine($PSScriptRoot, "..", "Tests", $($kvp.Value), "bin", $f, "$AssemblyName.dll")
             $command = $command + ' -r "' + [IO.Path]::Combine( `
-                $PSScriptRoot, "..", "Tests", $($kvp.Value), "bin", "net10.0", "*.dll") + '"'
-            $command = $command + ' -r "' + [IO.Path]::Combine($PSScriptRoot, "..", "bin", "net10.0", "*.dll") + '"'
+                $PSScriptRoot, "..", "Tests", $($kvp.Value), "bin", $f, "*.dll") + '"'
+            $command = $command + ' -r "' + [IO.Path]::Combine($PSScriptRoot, "..", "bin", $f, "*.dll") + '"'
             $command = $command + ' -r "' + [IO.Path]::Combine($dotnet_runtime_path, $runtime_version, "*.dll") + '"'
             $command = $command + ' -r "' + [IO.Path]::Combine($aspnet_runtime_path, $runtime_version, "*.dll") + '"'
+            if ($f -eq "net11.0" -or $f -eq "net10.0") {
+                # ILVerify rejects the SDK-generated inline-array helpers even before rewriting.
+                $command = $command + ' -e ".*InlineArray(AsReadOnlySpan|ElementRef).*"'
+            }
+
             Invoke-ToolCommand -tool $ilverify -cmd $command -error_msg "found corrupted assembly rewriting"
         }
 

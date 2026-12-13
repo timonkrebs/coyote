@@ -26,7 +26,8 @@ coyote rewrite ${PATH}
 
 `${PATH}` is the path to the assembly (`*.dll`, `*.exe`) to rewrite or to a [JSON rewriting
 configuration file](../concepts/binary-rewriting.md#configuration) that lists all assemblies to
-rewrite.
+rewrite. If the configuration uses a separate output directory, run `coyote test` on the rewritten
+test assembly in that directory.
 
 Type `coyote rewrite -?` to see the full command line options. You can also read this [introductory
 tutorial](../tutorials/first-concurrency-unit-test.md) to see how Coyote can be used to rewrite the
@@ -82,7 +83,8 @@ public static void Execute()
 }
 ```
 
-The above method acts as the entry point to each testing iteration.
+The above method acts as the entry point to each testing iteration. If the assembly has multiple
+Coyote test methods, use `--method` to select one.
 
 The `coyote` test tool supports calling the following test method signatures:
 
@@ -122,6 +124,17 @@ for your case. This flag is usually only needed when your test has the potential
 non-terminating executions (like an infinite series of ping pong events, for example). In such
 cases, if you do not provide `max-steps` then the tester can appear to can get stuck running one
 iteration forever. This is related to [liveness checking](../how-to/liveness-checking.md).
+
+### Exploration verdicts and reports
+
+Finding zero bugs does not necessarily mean that the exploration was useful: the test might have
+invoked [uncontrolled](../concepts/binary-rewriting.md) APIs, some iterations might have been
+truncated by `--max-steps`, or the test might not make any scheduling decisions. The tester
+summarizes these conditions as an _exploration verdict_ at the end of the test report. Use
+`--strict` to exit with code `4` when the verdict is `Incomplete`, and `--json-report` to emit a
+machine-readable `.report.json` file. See [exploration verdicts and
+reports](../how-to/exploration-reports.md) for verdicts, exit codes, JSON fields and the in-process
+API.
 
 ### Portfolio testing
 
@@ -216,7 +229,7 @@ explore Coyote further!
 **Format of the executable (.exe) or library (.dll) is invalid.**
 
 If you are using a .NET Core target platform then on Windows you will get executable program with
-`.exe` file extension, like `coyote\Samples\bin\net10.0\BoundedBuffer.exe` These are not
+`.exe` file extension, like `coyote\Samples\bin\net11.0\BoundedBuffer.exe` These are not
 rewritable assemblies. You must instead rewrite and test the associated library, in this case
 `BoundedBuffer.dll`.
 

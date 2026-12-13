@@ -1,8 +1,7 @@
-// Copyright (c) Microsoft Corporation.
+﻿// Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
 using System.Threading.Tasks;
-using Microsoft.Coyote.Logging;
 using Microsoft.Coyote.Specifications;
 using Microsoft.Coyote.Tests.Common.Events;
 using Xunit;
@@ -109,11 +108,6 @@ namespace Microsoft.Coyote.Actors.BugFinding.Tests.Specifications
             var configuration = this.GetConfiguration();
             configuration.LivenessTemperatureThreshold = 200;
             configuration.TestingIterations = 1;
-
-            // This single iteration explores tens of thousands of steps before the liveness
-            // bug surfaces; at debug verbosity the log alone runs to ~150 MB and dominates
-            // the test's runtime, so keep the log at the informational level.
-            configuration.WithVerbosityEnabled(VerbosityLevel.Info);
 
             this.TestWithError(r =>
             {

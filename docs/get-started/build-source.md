@@ -8,7 +8,14 @@ the github repo</a>
 
 ### Prerequisites
 
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet)
+- [.NET 11.0 SDK](https://dotnet.microsoft.com/download/dotnet), using the version in `global.json`.
+
+SDK 11 builds the .NET 11, .NET 10, and .NET 8 targets. SDK 10 and SDK 8 are not required.
+To run the .NET 10 and .NET 8 tests, also install their .NET and ASP.NET Core runtimes:
+
+```powershell
+pwsh -f Scripts/install-dotnet-runtimes.ps1
+```
 
 **Optional:**
 

@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+﻿// Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
 using System.Threading.Tasks;
@@ -231,7 +231,7 @@ namespace Microsoft.Coyote.Actors.Tests
 
                 r.OnFailure += (ex) =>
                 {
-                    Assert.Fail();
+                    Assert.True(false);
                     tcs.SetResult(false);
                 };
 

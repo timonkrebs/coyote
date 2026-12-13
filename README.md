@@ -3,7 +3,6 @@
 [![NuGet](https://img.shields.io/nuget/v/Microsoft.Coyote.svg)](https://www.nuget.org/packages/Microsoft.Coyote/)
 [![Nuget](https://img.shields.io/nuget/dt/Microsoft.Coyote?color=informational)](https://www.nuget.org/packages/Microsoft.Coyote/)
 ![Build and Test CI](https://github.com/microsoft/coyote/actions/workflows/test-coyote.yml/badge.svg?branch=main)
-![CodeQL](https://github.com/microsoft/coyote/actions/workflows/codeql-analysis.yml/badge.svg?branch=main)
 
 Coyote is a cross-platform library and tool for testing concurrent C# code and deterministically reproducing bugs.
 
@@ -44,17 +43,18 @@ starts, but there is one schedule where the task starts fast enough to set `valu
 the assertion to fail. Of course, this is a very naive example and the bug is obvious, but you could
 imagine much more complicated race conditions that are hidden in complex execution paths.
 
-The way Coyote works, is that you first convert the above test to a concurrency unit test using the
-Coyote `TestingEngine` API:
+Use the Coyote `TestingEngine` API to turn the above test into a concurrency unit test:
 ```csharp
+using Microsoft.Coyote;
 using Microsoft.Coyote.SystematicTesting;
 
 [Fact]
 public async Task CoyoteTestTask()
 {
   var configuration = Configuration.Create().WithTestingIterations(10);
-  var engine = TestingEngine.Create(configuration, TestTask);
+  using var engine = TestingEngine.Create(configuration, TestTask);
   engine.Run();
+  engine.ThrowIfBugFound();
 }
 ```
 
@@ -68,15 +68,26 @@ beginning to the end for N iterations (in the above example N was configured to 
 hood, Coyote uses intelligent search strategies to explore all kinds of execution paths that might
 hide a bug in each iteration.
 
-The awesome thing is that once a bug is found, Coyote gives you a trace through the `engine.TestReport`
-API that you can use to reliably *reproduce* the bug as many times as you want, making debugging and
-fixing the issue significantly easier.
+When a reproducible trace is available, read it from `engine.ReproducibleTrace` and use it to
+[replay the bug](docs/get-started/using-coyote.md#reproducing-and-debugging-traces).
+
+## Exploration reports
+
+If a test finds no bugs, that does not prove the exploration was complete. Exploration reports show
+what the test explored and where it stopped short. To check the exploration verdict and emit a
+machine-readable report, run:
+
+```plain
+coyote test path/to/Tests.dll --iterations 1000 --json-report --strict
+```
+
+See [exploration verdicts and reports](docs/how-to/exploration-reports.md) for details.
 
 ## Get started
 
 Getting started with Coyote is easy! First, follow this
 [guide](https://microsoft.github.io/coyote/#get-started/install/) to install the `coyote`
-command-line tool from [NuGet](https://www.nuget.org/packages/Microsoft.Coyote/). You are now ready
+command-line tool from [NuGet](https://www.nuget.org/packages/Microsoft.Coyote.CLI/). You are now ready
 to check out the Coyote [website](https://microsoft.github.io/coyote/) for tutorials, documentation,
 how-tos, samples and more information about the project. Enjoy!
 

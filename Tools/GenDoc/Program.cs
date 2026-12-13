@@ -1,8 +1,10 @@
-// Copyright (c) Microsoft Corporation.
+﻿// Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
 using System;
 using System.CommandLine;
+using System.CommandLine.Builder;
+using System.CommandLine.Invocation;
 using System.CommandLine.Parsing;
 using System.IO;
 using System.Linq;
@@ -19,11 +21,11 @@ namespace Microsoft.Coyote.GenDoc
             var generateCommand = CreateGenerateCommand();
             var mergeCommand = CreateMergeCommand();
 
-            rootCommand.Subcommands.Add(generateCommand);
-            rootCommand.Subcommands.Add(mergeCommand);
+            rootCommand.AddCommand(generateCommand);
+            rootCommand.AddCommand(mergeCommand);
             rootCommand.TreatUnmatchedTokensAsErrors = true;
 
-            return rootCommand.Parse(args).Invoke();
+            return rootCommand.Invoke(args);
         }
 
         /// <summary>
@@ -31,49 +33,50 @@ namespace Microsoft.Coyote.GenDoc
         /// </summary>
         private static Command CreateGenerateCommand()
         {
-            var pathArg = new Argument<string>("path")
+            var pathArg = new Argument<string>("path", $"Path to the assembly (*.dll) to generate documentation.")
             {
-                Description = $"Path to the assembly (*.dll) to generate documentation.",
                 HelpName = "PATH"
             };
 
-            var outputOption = new Option<string>("-o")
+            var outputOption = new Option<string>(
+                name: "-o",
+                description: "The output path.")
             {
-                Description = "The output path.",
-                HelpName = "OUTPUT"
+                ArgumentHelpName = "OUTPUT"
             };
 
-            var namespaceOption = new Option<string>("--namespace")
+            var namespaceOption = new Option<string>(
+                name: "--namespace",
+                description: "The root namespace of the input assembly.")
             {
-                Description = "The root namespace of the input assembly.",
-                HelpName = "NAMESPACE"
+                ArgumentHelpName = "NAMESPACE"
             };
 
             // Add validators.
-            pathArg.Validators.Add(result => ValidateArgumentValueIsExpectedFile(result, ".dll"));
+            pathArg.AddValidator(result => ValidateArgumentValueIsExpectedFile(result, ".dll"));
 
             // Build command.
             var command = new Command("gen", "Generate the documentation.");
-            command.Arguments.Add(pathArg);
-            command.Options.Add(outputOption);
-            command.Options.Add(namespaceOption);
+            command.AddArgument(pathArg);
+            command.AddOption(outputOption);
+            command.AddOption(namespaceOption);
             command.TreatUnmatchedTokensAsErrors = true;
 
-            command.SetAction(parseResult =>
+            command.SetHandler((string assembly, string output, string name) =>
             {
                 var settings = new XmlDocMarkdownSettings()
                 {
                     GenerateToc = true,
                     TocPrefix = "ref",
-                    RootNamespace = parseResult.GetValue(namespaceOption),
+                    RootNamespace = name,
                     VisibilityLevel = XmlDocVisibilityLevel.Protected,
                     ShouldClean = true,
                     SkipUnbrowsable = true,
                     NamespacePages = true
                 };
 
-                XmlDocMarkdownGenerator.Generate(parseResult.GetValue(pathArg), parseResult.GetValue(outputOption), settings);
-            });
+                XmlDocMarkdownGenerator.Generate(assembly, output, settings);
+            }, pathArg, outputOption, namespaceOption);
 
             return command;
         }
@@ -83,35 +86,32 @@ namespace Microsoft.Coyote.GenDoc
         /// </summary>
         private static Command CreateMergeCommand()
         {
-            var sourceTocArg = new Argument<string>("src")
+            var sourceTocArg = new Argument<string>("src", $"Path to the source mkdocs.yml file.")
             {
-                Description = $"Path to the source mkdocs.yml file.",
                 HelpName = "SRC_TOC"
             };
 
-            var destinationTocArg = new Argument<string>("dst")
+            var destinationTocArg = new Argument<string>("dst", $"Path to the destination toc.yml file.")
             {
-                Description = $"Path to the destination toc.yml file.",
                 HelpName = "DST_TOC"
             };
 
             // Add validators.
-            sourceTocArg.Validators.Add(result => ValidateArgumentValueIsExpectedFile(result, ".yml"));
-            destinationTocArg.Validators.Add(result => ValidateArgumentValueIsExpectedFile(result, ".yml"));
+            sourceTocArg.AddValidator(result => ValidateArgumentValueIsExpectedFile(result, ".yml"));
+            destinationTocArg.AddValidator(result => ValidateArgumentValueIsExpectedFile(result, ".yml"));
 
             // Build command.
             var command = new Command("merge", "Merges the ToC information into the mkdocs.yml nav section.");
-            command.Arguments.Add(sourceTocArg);
-            command.Arguments.Add(destinationTocArg);
+            command.AddArgument(sourceTocArg);
+            command.AddArgument(destinationTocArg);
             command.TreatUnmatchedTokensAsErrors = true;
 
-            command.SetAction(parseResult =>
+            command.SetHandler((string src, string dst) =>
             {
-                string src = parseResult.GetValue(sourceTocArg);
-                string dst = parseResult.GetValue(destinationTocArg);
                 FixXmlDocs(Path.GetDirectoryName(dst));
-                return MergeToc(src, dst);
-            });
+                int result = MergeToc(src, dst);
+                Environment.ExitCode = result;
+            }, sourceTocArg, destinationTocArg);
 
             return command;
         }
@@ -256,17 +256,17 @@ namespace Microsoft.Coyote.GenDoc
             {
                 if (extensions.Length is 1)
                 {
-                    result.AddError($"File '{fileName}' does not have the expected '{extensions[0]}' extension.");
+                    result.ErrorMessage = $"File '{fileName}' does not have the expected '{extensions[0]}' extension.";
                 }
                 else
                 {
-                    result.AddError($"File '{fileName}' does not have one of the expected extensions: " +
-                        $"{string.Join(", ", extensions)}.");
+                    result.ErrorMessage = $"File '{fileName}' does not have one of the expected extensions: " +
+                        $"{string.Join(", ", extensions)}.";
                 }
             }
             else if (!File.Exists(fileName))
             {
-                result.AddError($"File '{fileName}' does not exist.");
+                result.ErrorMessage = $"File '{fileName}' does not exist.";
             }
         }
 

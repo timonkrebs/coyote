@@ -77,8 +77,6 @@ namespace Microsoft.Coyote.Benchmarking
             public string Unit => "%";
             public bool TheGreaterTheBetter => false;
             public int PriorityInCategory => 0;
-
-            public bool GetIsAvailable(Metric metric) => true;
         }
     }
 }
