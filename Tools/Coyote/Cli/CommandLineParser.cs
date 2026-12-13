@@ -124,7 +124,7 @@ namespace Microsoft.Coyote.Cli
             };
 
             this.Results = rootCommand.Parse(args, parserConfiguration);
-            if (this.Results.Errors.Any() || this.Results.Action is not null)
+            if (this.Results.Errors.Any() || this.Results.Action != null)
             {
                 // There are parsing errors, or a help or version request materialized as a
                 // parse-time action (the command handlers are attached after parsing, so any
