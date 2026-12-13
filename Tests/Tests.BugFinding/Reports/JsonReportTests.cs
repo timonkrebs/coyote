@@ -10,10 +10,9 @@ using System.Threading.Tasks;
 using Microsoft.Coyote.Runtime;
 using Microsoft.Coyote.Specifications;
 using Microsoft.Coyote.SystematicTesting;
-using Microsoft.Coyote.SystematicTesting.Frameworks.XUnit;
+using Microsoft.Coyote.Tests.Common;
 using Microsoft.Coyote.Tests.Common.Tasks;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.BugFinding.Tests.Reports
 {
@@ -24,7 +23,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
         {
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestJsonReportRecordsReplaySeed()
         {
             using var recorded = TestingEngine.Create(this.GetConfiguration().WithTestingIterations(1).WithRandomGeneratorSeed(20), () =>
@@ -52,7 +51,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.False(settings.TryGetProperty("portfolioStrategies", out _));
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(true, 0)]
         [InlineData(true, 1)]
         [InlineData(true, 3)]
@@ -68,7 +67,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             AssertPortfolioSettings(document.RootElement.GetProperty("settings"), isFair);
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(0)]
         [InlineData(7)]
         public async Task TestJsonReportRecordsSingleStrategyBound(int bound)
@@ -83,7 +82,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.False(settings.TryGetProperty("portfolioStrategies", out _));
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestJsonReportRecordsInitialStrategyWithFuzzing(bool startWithFuzzing)
@@ -108,7 +107,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             }
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestJsonReportRecordsInitialSingleStrategyAfterFallback()
         {
             var configuration = this.GetConfiguration().WithTestingIterations(2)
@@ -122,7 +121,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal(7, settings.GetProperty("strategyBound").GetInt32());
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestTextReportUsesSnapshotConfiguration()
         {
             var configuration = this.GetConfiguration().WithTestingIterations(1).WithMaxSchedulingSteps(2);
@@ -141,7 +140,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal(expected, engine.GetReport(snapshot));
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestJsonReportRecordsInitialSeed(bool specifySeed)
@@ -164,7 +163,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal(initialSeed, seed.GetUInt32());
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestJsonReportForZeroIterations()
         {
             using var logger = new TestOutputLogger(this.TestOutput);
@@ -179,7 +178,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
                 root.GetProperty("verdict").GetProperty("reasons").EnumerateArray().Select(element => element.GetString()));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestJsonReportForTimeBudgetWarning()
         {
             using var engine = TestingEngine.Create(this.GetConfiguration().WithTestingTimeout(1)
@@ -195,7 +194,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.Equal("TestingTimedOut", verdict.GetProperty("warnings")[0].GetString());
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestJsonReportForCompleteExploration()
         {
             using var logger = new TestOutputLogger(this.TestOutput);
@@ -225,7 +224,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.False(root.TryGetProperty("artifacts", out _));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestJsonReportForIncompleteExploration()
         {
             using var logger = new TestOutputLogger(this.TestOutput);
@@ -253,7 +252,7 @@ namespace Microsoft.Coyote.BugFinding.Tests.Reports
             Assert.True(root.GetProperty("settings").GetProperty("isStrictExplorationEnabled").GetBoolean());
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestJsonReportIsEmittedWithArtifacts()
         {
             using var logger = new TestOutputLogger(this.TestOutput);

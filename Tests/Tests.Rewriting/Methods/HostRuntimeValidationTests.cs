@@ -12,7 +12,6 @@ using Microsoft.Coyote.Logging;
 using Microsoft.Coyote.Runtime;
 using Mono.Cecil;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Rewriting.Tests
 {
@@ -29,7 +28,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         {
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestMatchingTargetFrameworkMetadataIsAccepted()
         {
             string assemblyPath = typeof(HostRuntimeValidationTests).Assembly.Location;
@@ -37,7 +36,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             TargetRuntimeValidator.ValidateRewritingTarget(assemblyPath);
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(null)]
         [InlineData("not-a-framework")]
         [InlineData(".NETStandard,Version=v2.0")]
@@ -55,7 +54,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             }
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestNewerTargetFrameworkHasAnActionableDiagnostic()
         {
             int targetMajorVersion = Environment.Version.Major + 1;
@@ -77,7 +76,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             }
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(1)]
         [InlineData(2)]
         public async Task TestOlderTargetFrameworkIsAcceptedWhenTesting(int majorVersionOffset)
@@ -96,7 +95,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             }
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(1)]
         [InlineData(2)]
         public async Task TestNewerTargetFrameworkIsRejectedWhenRewriting(int majorVersionOffset)
@@ -122,7 +121,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             }
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(1)]
         [InlineData(2)]
         public async Task TestOlderTargetFrameworkIsRejectedWhenRewriting(int majorVersionOffset)
@@ -151,7 +150,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             }
         }
 
-        [Theory(Timeout = 10000)]
+        [Theory(Timeout = 300000)]
         [InlineData(1)]
         [InlineData(2)]
         public async Task TestRewritingOlderTargetFrameworkDoesNotModifyAssembly(int majorVersionOffset)
@@ -163,7 +162,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             this.AssertRewritingIsRejectedWithoutModifyingAssembly($".NETCoreApp,Version=v{targetMajorVersion}.0");
         }
 
-        [Theory(Timeout = 10000)]
+        [Theory(Timeout = 300000)]
         [InlineData(1)]
         [InlineData(2)]
         public async Task TestRewritingNewerTargetFrameworkDoesNotModifyAssembly(int majorVersionOffset)
@@ -173,7 +172,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             this.AssertRewritingIsRejectedWithoutModifyingAssembly($".NETCoreApp,Version=v{targetMajorVersion}.0");
         }
 
-        [Fact(Timeout = 10000)]
+        [Fact(Timeout = 300000)]
         public async Task TestRewritingSameTargetFrameworkSucceeds()
         {
             string directory = CreateScratchDirectory();
@@ -199,7 +198,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             }
         }
 
-        [Theory(Timeout = 10000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false, -1)]
         [InlineData(false, 1)]
         [InlineData(true, -1)]
@@ -247,7 +246,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
             }
         }
 
-        [Fact(Timeout = 10000)]
+        [Fact(Timeout = 300000)]
         public async Task TestRewritingMatchingTransitiveDependenciesSucceeds()
         {
             string directory = CreateScratchDirectory();

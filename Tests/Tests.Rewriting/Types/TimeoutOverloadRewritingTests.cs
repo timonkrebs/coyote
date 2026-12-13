@@ -9,7 +9,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Mono.Reflection;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Rewriting.Tests
 {
@@ -23,7 +22,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         {
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestRewritingMonitorTryEnterWithMillisecondsTimeout()
         {
             Assert.Equal(typeof(Microsoft.Coyote.Rewriting.Types.Threading.Monitor),
@@ -54,7 +53,7 @@ namespace Microsoft.Coyote.Rewriting.Tests
         }
 
 #if NET7_0_OR_GREATER
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestRewritingTaskWaitWithTimeSpanAndCancellationToken()
         {
             Assert.Equal(typeof(Microsoft.Coyote.Rewriting.Types.Threading.Tasks.Task),

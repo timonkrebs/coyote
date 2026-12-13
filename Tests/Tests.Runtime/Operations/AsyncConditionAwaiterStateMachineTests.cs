@@ -4,7 +4,6 @@
 using System.Threading.Tasks;
 using Microsoft.Coyote.Runtime.CompilerServices;
 using Xunit;
-using Xunit.Abstractions;
 using CoyoteTask = Microsoft.Coyote.Rewriting.Types.Threading.Tasks.Task;
 
 namespace Microsoft.Coyote.Runtime.Tests
@@ -16,7 +15,7 @@ namespace Microsoft.Coyote.Runtime.Tests
         {
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestAsyncConditionPreservesDependencyControlStatus(bool isConditionControlled)

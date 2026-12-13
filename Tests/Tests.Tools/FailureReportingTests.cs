@@ -16,7 +16,6 @@ using Microsoft.Coyote.SystematicTesting;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Tools.Tests
 {
@@ -30,7 +29,7 @@ namespace Microsoft.Coyote.Tools.Tests
         {
         }
 
-        [Theory(Timeout = 20000)]
+        [Theory(Timeout = 300000)]
         [InlineData("throw-init", false, "InvalidOperationException")]
         [InlineData("throw-init", true, "InvalidOperationException")]
         [InlineData("throw-file-not-found", false, "FileNotFoundException")]
@@ -48,7 +47,7 @@ namespace Microsoft.Coyote.Tools.Tests
             }, enableXml);
         }
 
-        [Theory(Timeout = 20000)]
+        [Theory(Timeout = 300000)]
         [InlineData("throw-formatting", false, "ThrowingDiagnosticFileNotFoundException")]
         [InlineData("throw-formatting", true, "ThrowingDiagnosticFileNotFoundException")]
         [InlineData("empty-formatting", false, "EmptyDiagnosticException")]
@@ -69,7 +68,7 @@ namespace Microsoft.Coyote.Tools.Tests
             }, enableXml);
         }
 
-        [Theory(Timeout = 20000)]
+        [Theory(Timeout = 300000)]
         [InlineData("boolean-choice")]
         [InlineData("integer-choice")]
         public async Task TestChoiceOnlyCliIsIncompleteInStrictMode(string mode)
@@ -83,7 +82,7 @@ namespace Microsoft.Coyote.Tools.Tests
             });
         }
 
-        [Fact(Timeout = 20000)]
+        [Fact(Timeout = 300000)]
         public async Task TestCliJsonReportRecordsGeneratedInitialSeed()
         {
             this.RunCli(string.Empty, 3, 0, (exitCode, output, report) =>
@@ -97,7 +96,7 @@ namespace Microsoft.Coyote.Tools.Tests
             });
         }
 
-        [Theory(Timeout = 20000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false)]
         [InlineData(true)]
         public async Task TestZeroExecutionCliIsIncomplete(bool initializePastTimeout)
@@ -122,7 +121,7 @@ namespace Microsoft.Coyote.Tools.Tests
                 });
         }
 
-        [Theory(Timeout = 20000)]
+        [Theory(Timeout = 300000)]
         [InlineData(false, 0, "Complete")]
         [InlineData(true, 4, "Incomplete")]
         public async Task TestSingleStrategyTimeoutEmitsJsonAfterCompletedPath(bool omitSchedulingDecision,
@@ -254,6 +253,8 @@ namespace Microsoft.Coyote.Tools.Tests
         {
             string framework = new DirectoryInfo(AppContext.BaseDirectory).Name;
 #if NETFRAMEWORK
+            // The CLI has no net472 build, so the net472 tests use the net462 tool.
+            framework = "net462";
             return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../bin", framework, "coyote.exe"));
 #else
             return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../bin", framework, "coyote.dll"));

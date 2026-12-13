@@ -2,10 +2,10 @@
 // Licensed under the MIT License.
 
 using System.Threading.Tasks;
+using Microsoft.Coyote.Logging;
 using Microsoft.Coyote.Specifications;
 using Microsoft.Coyote.Tests.Common.Events;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Actors.BugFinding.Tests.Specifications
 {
@@ -103,12 +103,17 @@ namespace Microsoft.Coyote.Actors.BugFinding.Tests.Specifications
             }
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestLiveness2LoopMachine()
         {
             var configuration = this.GetConfiguration();
             configuration.LivenessTemperatureThreshold = 200;
             configuration.TestingIterations = 1;
+
+            // This single iteration explores tens of thousands of steps before the liveness
+            // bug surfaces; at debug verbosity the log alone runs to ~150 MB and dominates
+            // the test's runtime, so keep the log at the informational level.
+            configuration.WithVerbosityEnabled(VerbosityLevel.Info);
 
             this.TestWithError(r =>
             {

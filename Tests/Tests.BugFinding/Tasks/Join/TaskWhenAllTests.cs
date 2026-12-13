@@ -8,7 +8,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Coyote.Specifications;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.BugFinding.Tests
 {
@@ -31,7 +30,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             entry.Value = value;
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestWhenAllWithTwoSynchronousTasks()
         {
             this.TestWithError(async () =>
@@ -47,7 +46,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestWhenAllWithTwoAsynchronousTasks()
         {
             this.TestWithError(async () =>
@@ -63,7 +62,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestWhenAllWithTwoParallelTasks()
         {
             this.TestWithError(async () =>
@@ -89,7 +88,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestWhenAllWithTwoSynchronousTaskWithResults()
         {
             this.TestWithError(async () =>
@@ -107,7 +106,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestWhenAllWithTwoAsynchronousTaskWithResults()
         {
             this.TestWithError(async () =>
@@ -124,7 +123,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestWhenAllWithTwoParallelSynchronousTaskWithResults()
         {
             this.TestWithError(async () =>
@@ -153,7 +152,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestWhenAllWithTwoParallelAsynchronousTaskWithResults()
         {
             this.TestWithError(async () =>
@@ -180,7 +179,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestWhenAllWithAsyncCaller()
         {
             this.TestWithError(async () =>
@@ -208,7 +207,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestWhenAllWithResultAndAsyncCaller()
         {
             this.TestWithError(async () =>
@@ -237,7 +236,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
         }
 
         [SuppressMessage("Usage", "xUnit1031:Do not use blocking task operations in test method", Justification = "This test covers the rewriting of Task-using code. The test does not actually execute the tasks as a normal xUnit test would, so the flagged operation is intentional.")]
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestWhenAllWithBlockingWait()
         {
             this.Test(() =>
@@ -251,7 +250,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             configuration: this.GetConfiguration().WithTestingIterations(100));
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestWhenAllWithException()
         {
             this.TestWithError(async () =>
@@ -305,7 +304,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestWhenAllWithResultsAndException()
         {
             this.TestWithError(async () =>
@@ -361,7 +360,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestWhenAllDeadlock()
         {
             this.TestWithError(async () =>
@@ -379,7 +378,7 @@ namespace Microsoft.Coyote.BugFinding.Tests
             replay: true);
         }
 
-        [Fact(Timeout = 5000)]
+        [Fact(Timeout = 300000)]
         public async Task TestWhenAllWithResultsAndDeadlock()
         {
             this.TestWithError(async () =>

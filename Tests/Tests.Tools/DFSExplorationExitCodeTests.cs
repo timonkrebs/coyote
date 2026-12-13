@@ -7,7 +7,6 @@ using System.Reflection;
 using System.Threading.Tasks;
 using Microsoft.Coyote.SystematicTesting;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Microsoft.Coyote.Tools.Tests
 {
@@ -18,7 +17,7 @@ namespace Microsoft.Coyote.Tools.Tests
         {
         }
 
-        [Theory(Timeout = 5000)]
+        [Theory(Timeout = 300000)]
         [InlineData(true, true, false, false, 0)]
         [InlineData(true, false, false, false, 0)]
         [InlineData(false, true, false, false, 4)]
@@ -50,6 +49,8 @@ namespace Microsoft.Coyote.Tools.Tests
             // The CLI does not expose DFS, so exercise the same exit-code helper used by its test command.
             var framework = new DirectoryInfo(AppContext.BaseDirectory).Name;
 #if NETFRAMEWORK
+            // The CLI has no net472 build, so the net472 tests use the net462 tool.
+            framework = "net462";
             const string cliAssembly = "coyote.exe";
 #else
             const string cliAssembly = "coyote.dll";

@@ -2,7 +2,7 @@
 # Licensed under the MIT License.
 
 param(
-    [ValidateSet("net11.0", "net10.0", "net8.0", "net462")]
+    [ValidateSet("net11.0", "net10.0", "net8.0", "net472")]
     [string]$framework = "net11.0",
     [ValidateSet("all", "runtime", "rewriting", "testing", "actors", "actors-testing", "tools")]
     [string]$test = "all",
@@ -45,7 +45,7 @@ $ilverify = "dotnet tool run ilverify"
 
 # Publish a results table to the GitHub Actions job summary, if available.
 if ($env:GITHUB_STEP_SUMMARY) {
-    "### Coyote test results`n`n| Project | Framework | Total | Passed | Failed | Skipped |`n|---|---|---|---|---|---|" | `
+    "### Coyote test results`n`n| Project | Framework | Total | Passed | Failed | Skipped | Time |`n|---|---|---|---|---|---|---|" | `
         Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
 }
 
