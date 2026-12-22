@@ -19,13 +19,37 @@ namespace Microsoft.Coyote.Tests.Common
 {
     public delegate void TestErrorChecker(string error);
 
-    public abstract class BaseTest
+    public abstract class BaseTest : IDisposable
     {
         protected readonly ITestOutputHelper TestOutput;
 
+        private readonly DeferredTestOutput DeferredOutput;
+
+        private readonly CancellationTokenRegistration CancellationRegistration;
+
         public BaseTest(ITestOutputHelper output)
         {
-            this.TestOutput = output;
+            this.DeferredOutput = new DeferredTestOutput(output);
+            this.TestOutput = this.DeferredOutput;
+
+            // If a test times out, then xUnit cancels it and reports it without disposing it first.
+            this.CancellationRegistration = TestContext.Current.CancellationToken.Register(
+                this.DeferredOutput.Release);
+        }
+
+        /// <summary>
+        /// Invoked by xUnit when the test has finished and its result is known. A test that passed
+        /// drops its log, because sending all logs more than doubles the duration of the suites.
+        /// </summary>
+        public void Dispose()
+        {
+            this.CancellationRegistration.Dispose();
+            if (TestContext.Current.TestState?.Result != Xunit.TestResult.Passed)
+            {
+                this.DeferredOutput.Release();
+            }
+
+            GC.SuppressFinalize(this);
         }
 
         /// <summary>

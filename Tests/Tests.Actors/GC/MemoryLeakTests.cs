@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
+using Microsoft.Coyote.Logging;
 using Xunit;
 
 namespace Microsoft.Coyote.Actors.Tests
@@ -148,7 +149,9 @@ namespace Microsoft.Coyote.Actors.Tests
                 r.Stop();
                 AssertNoEventLeaks(setup);
                 Assert.Equal(101, count);
-            });
+            },
+            // Logs tens of megabytes at debug verbosity, which dominates the runtime.
+            configuration: this.GetConfiguration().WithVerbosityEnabled(VerbosityLevel.Info));
         }
     }
 }

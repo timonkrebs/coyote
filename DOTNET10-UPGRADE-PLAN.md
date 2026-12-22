@@ -396,6 +396,11 @@ Items 1–5 carry the context gathered while executing the upgrade (#3, #4).
    uniform `300000`: a genuine hang guard at last (a stuck test fails in
    five minutes instead of riding the job timeout) with ample headroom for
    loaded CI runners.
+   v3 also sends the captured output of every test to the runner process,
+   which for the debug-level exploration logs took longer than the tests
+   themselves and doubled the duration of the suites. `BaseTest` therefore
+   holds each test's log (`DeferredTestOutput`) and hands it to xunit only
+   if the test does not pass.
    A netfx-only wrinkle: v3's dependency chain (`xunit.v3` →
    `xunit.v3.core.mtp-v1` → `Microsoft.Testing.Extensions.Telemetry`)
    references `Microsoft.ApplicationInsights` `2.23.0`, while the product
@@ -417,7 +422,34 @@ Items 1–5 carry the context gathered while executing the upgrade (#3, #4).
    `ReplyTo` and the subject map to the same AMQP fields the old client
    used. The `IdentityModel` pins are gone from the sample project along
    with the retired package.
-6. Migrate `System.CommandLine` beta4 → stable 2.0 (breaking API changes).
+   The port also turned out to be a fix. The retired package brings in
+   `Microsoft.Azure.Amqp` `2.4.2`, whose network stream throws when .NET
+   flushes it during the TLS handshake, so the sample crashed before it sent
+   its first message (seen on .NET 8 and .NET 10). Once it could connect, its
+   client still waited forever: the servers ignore client requests until they
+   have elected a leader, and the client sent its first request only once. It
+   now sends a request again until it gets a response, like the mock client.
+   This is verified against a local stand-in for Service Bus, but not against
+   the real service.
+6. Migrate `System.CommandLine` beta4 → stable (breaking API changes).
+   **Status: delivered** (`3.0.1` across the `coyote` CLI, its tool wrapper
+   and `GenDoc`). The GA API replaced the builder pipeline with
+   `ParserConfiguration` + `RootCommand.Parse(...)`, `SetHandler`/
+   `InvocationContext` with `SetAction(parseResult => ...)` (actions resolve
+   at invoke time, so the parse-first-attach-handlers-later flow survives),
+   `AddValidator`/`ErrorMessage` with `Validators`/`AddError`,
+   `AddGlobalOption` with `Option.Recursive`, and prefixed option names
+   (`Option.Name` is now `--verbosity`), which the parser normalizes to keep
+   its prefix-less lookup tables and the wording of its validation messages.
+   The `[parse]` and `[env:...]` directives, which beta4 enabled by default,
+   are no longer recognized. Help and version requests now materialize
+   as parse-time actions and are handled explicitly — including preserving
+   the historical nonzero exit code for `--version`. One behavioral trap
+   caught empirically: a bare `-v` (zero-or-one arity) now yields the
+   option's default value rather than `null`, so the documented
+   "skipping the level means info" behavior keys off the token count. The
+   IL-diff logs the migrated CLI produces are byte-identical to before, so
+   the CI rewriting baselines are unaffected.
 7. Replace `Microsoft.CodeAnalysis.FxCopAnalyzers` with NetAnalyzers.
    (Upstream's `1.8.0` already raised `LangVersion` for the `net10.0` and
    `net11.0` targets.)

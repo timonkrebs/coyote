@@ -19,9 +19,9 @@
     <DefineConstants>TRACE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.20.2" />
-    <!-- Lifts the transitive 4.x reference from the Service Bus dependency chain up to
-         the version the rest of the closure unifies on (silences MSB3277). -->
+    <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.21.0" />
+    <!-- The Service Bus package brings in an older version of this package than Coyote does, which
+         causes a version conflict (MSB3277) when building the samples with the local Coyote projects. -->
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
   </ItemGroup>

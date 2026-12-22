@@ -20,10 +20,15 @@
   references: on .NET Framework the generated binding redirects target that higher
   version, so deploying the older assembly failed every `TestingEngine` construction on
   `net472`.
-- Modernized the `CloudMessaging` sample's `Raft.Azure` host from the retired
-  `Microsoft.Azure.ServiceBus` package to `Azure.Messaging.ServiceBus` (`v7.20.2`), which
-  also removes the need for the `IdentityModel` pins that overrode the old package's
-  vulnerable transitive dependencies.
+- Fixed the `CloudMessaging` sample's `Raft.Azure` host, which could no longer connect to
+  Azure Service Bus: it now uses `Azure.Messaging.ServiceBus` (`v7.21.0`) instead of the
+  retired `Microsoft.Azure.ServiceBus` package, which also removes the need for the
+  `IdentityModel` pins that overrode the old package's vulnerable transitive dependencies,
+  and its client sends a request again until it gets a response.
+- Upgraded `System.CommandLine` from the 2022 `v2.0.0-beta4` pin to the stable `v3.0.1`
+  release in the `coyote` command-line tool and the documentation generator. The commands,
+  options, validation messages and exit codes are unchanged, except that the undocumented
+  `[parse]` and `[env:...]` directives of the preview are no longer recognized.
 
 ## v1.8.0
 - Fixed normally completed replays with unconsumed trace steps being reported as successful.
