@@ -396,6 +396,11 @@ Items 1–5 carry the context gathered while executing the upgrade (#3, #4).
    uniform `300000`: a genuine hang guard at last (a stuck test fails in
    five minutes instead of riding the job timeout) with ample headroom for
    loaded CI runners.
+   v3 also sends the captured output of every test to the runner process,
+   which for the debug-level exploration logs took longer than the tests
+   themselves and doubled the duration of the suites. `BaseTest` therefore
+   holds each test's log (`DeferredTestOutput`) and hands it to xunit only
+   if the test does not pass.
    A netfx-only wrinkle: v3's dependency chain (`xunit.v3` →
    `xunit.v3.core.mtp-v1` → `Microsoft.Testing.Extensions.Telemetry`)
    references `Microsoft.ApplicationInsights` `2.23.0`, while the product
