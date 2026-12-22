@@ -422,8 +422,8 @@ Items 1–5 carry the context gathered while executing the upgrade (#3, #4).
    `ReplyTo` and the subject map to the same AMQP fields the old client
    used. The `IdentityModel` pins are gone from the sample project along
    with the retired package.
-6. Migrate `System.CommandLine` beta4 → stable 2.0 (breaking API changes).
-   **Status: delivered** (`2.0.10` across the `coyote` CLI, its tool wrapper
+6. Migrate `System.CommandLine` beta4 → stable (breaking API changes).
+   **Status: delivered** (`3.0.1` across the `coyote` CLI, its tool wrapper
    and `GenDoc`). The GA API replaced the builder pipeline with
    `ParserConfiguration` + `RootCommand.Parse(...)`, `SetHandler`/
    `InvocationContext` with `SetAction(parseResult => ...)` (actions resolve
@@ -431,7 +431,9 @@ Items 1–5 carry the context gathered while executing the upgrade (#3, #4).
    `AddValidator`/`ErrorMessage` with `Validators`/`AddError`,
    `AddGlobalOption` with `Option.Recursive`, and prefixed option names
    (`Option.Name` is now `--verbosity`), which the parser normalizes to keep
-   its prefix-less lookup tables. Help and version requests now materialize
+   its prefix-less lookup tables and the wording of its validation messages.
+   The `[parse]` and `[env:...]` directives, which beta4 enabled by default,
+   are no longer recognized. Help and version requests now materialize
    as parse-time actions and are handled explicitly — including preserving
    the historical nonzero exit code for `--version`. One behavioral trap
    caught empirically: a bare `-v` (zero-or-one arity) now yields the

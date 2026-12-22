@@ -24,10 +24,10 @@
   `Microsoft.Azure.ServiceBus` package to `Azure.Messaging.ServiceBus` (`v7.20.2`), which
   also removes the need for the `IdentityModel` pins that overrode the old package's
   vulnerable transitive dependencies.
-- Upgraded `System.CommandLine` from the 2022 `v2.0.0-beta4` pin to the stable `v2.0.10`
-  release in the `coyote` command-line tool and the documentation generator. The
-  command-line surface (commands, options, validation messages and exit codes) is
-  unchanged.
+- Upgraded `System.CommandLine` from the 2022 `v2.0.0-beta4` pin to the stable `v3.0.1`
+  release in the `coyote` command-line tool and the documentation generator. The commands,
+  options, validation messages and exit codes are unchanged, except that the undocumented
+  `[parse]` and `[env:...]` directives of the preview are no longer recognized.
 
 ## v1.8.0
 - Fixed normally completed replays with unconsumed trace steps being reported as successful.

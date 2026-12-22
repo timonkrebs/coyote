@@ -1,4 +1,4 @@
-// Copyright (c) Microsoft Corporation.
+﻿// Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
 using System;
@@ -88,15 +88,13 @@ namespace Microsoft.Coyote.Cli
                     "Skipping the argument sets the verbosity level to 'info'.",
                 DefaultValueFactory = _ => "error",
                 HelpName = "LEVEL",
-                Arity = ArgumentArity.ZeroOrOne,
-                Recursive = true
+                Arity = ArgumentArity.ZeroOrOne
             };
 
             var consoleLoggingOption = new Option<bool>("--console")
             {
                 Description = "Log all runtime messages to the console unless overridden by a custom ILogger.",
-                Arity = ArgumentArity.Zero,
-                Recursive = true
+                Arity = ArgumentArity.Zero
             };
 
             // Add validators.
@@ -769,8 +767,7 @@ namespace Microsoft.Coyote.Cli
         }
 
         /// <summary>
-        /// Returns the name of the specified option without its '--' prefix, matching
-        /// the prefix-less names this parser keys its lookup tables and switches on.
+        /// Returns the name of the specified option without its '--' prefix.
         /// </summary>
         private static string GetNormalizedName(Option option) => option.Name.TrimStart('-');
 
@@ -806,7 +803,7 @@ namespace Microsoft.Coyote.Cli
         {
             if (result.Tokens.Select(token => token.Value).Where(v => !uint.TryParse(v, out _)).Any())
             {
-                result.AddError($"Please give a positive integer to option '{result.Option.Name}'.");
+                result.AddError($"Please give a positive integer to option '{GetNormalizedName(result.Option)}'.");
             }
         }
 
@@ -817,7 +814,7 @@ namespace Microsoft.Coyote.Cli
         {
             if (result.Tokens.Select(token => token.Value).Where(v => !allowedValues.Contains(v)).Any())
             {
-                result.AddError($"Please give an allowed value to option '{result.Option.Name}': " +
+                result.AddError($"Please give an allowed value to option '{GetNormalizedName(result.Option)}': " +
                     $"{string.Join(", ", allowedValues)}.");
             }
         }
@@ -830,7 +827,7 @@ namespace Microsoft.Coyote.Cli
             OptionResult prerequisiteResult = result.GetResult(prerequisite);
             if (!result.Implicit && (prerequisiteResult is null || prerequisiteResult.Implicit))
             {
-                result.AddError($"Setting option '{result.Option.Name}' requires option '{prerequisite.Name}'.");
+                result.AddError($"Setting option '{GetNormalizedName(result.Option)}' requires option '{GetNormalizedName(prerequisite)}'.");
             }
         }
 
@@ -842,7 +839,8 @@ namespace Microsoft.Coyote.Cli
             OptionResult exclusiveResult = result.GetResult(exclusive);
             if (!result.Implicit && exclusiveResult != null && !exclusiveResult.Implicit)
             {
-                result.AddError($"Setting options '{result.Option.Name}' and '{exclusive.Name}' at the same time is not allowed.");
+                result.AddError($"Setting options '{GetNormalizedName(result.Option)}' and '{GetNormalizedName(exclusive)}' " +
+                    "at the same time is not allowed.");
             }
         }
 
@@ -1141,9 +1139,8 @@ namespace Microsoft.Coyote.Cli
                         this.RewritingOptions.IsDiffingAssemblyContents = true;
                         break;
                     case "verbosity":
-                        // A bare '-v' with no level token means 'info'; unlike the previous
-                        // parser version, GetValueOrDefault falls back to the option's default
-                        // value in that case, so detect it from the token count instead.
+                        // Setting the option without a level means 'info', but the parsed value is then
+                        // the default of the option ('error'), so check if a level was given.
                         switch (result.Tokens.Count is 0 ? "info" : result.GetValueOrDefault<string>())
                         {
                             case "error":
@@ -1171,7 +1168,7 @@ namespace Microsoft.Coyote.Cli
                     case "help":
                         break;
                     default:
-                        throw new Exception(string.Format("Unhandled parsed option '{0}.", result.Option.Name));
+                        throw new Exception(string.Format("Unhandled parsed option '{0}.", GetNormalizedName(result.Option)));
                 }
             }
         }
