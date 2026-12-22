@@ -24,6 +24,7 @@ namespace Microsoft.Coyote.Samples.CloudMessaging
     public class Program
     {
         private static readonly List<Process> ServerProcesses = new List<Process>();
+        private static readonly TimeSpan RetryTimeout = TimeSpan.FromSeconds(5);
 
         private ActorId LocalId;  // id of local Client or Server actor.
         private string ConnectionString = string.Empty;
@@ -33,6 +34,7 @@ namespace Microsoft.Coyote.Samples.CloudMessaging
         private int ServerId = -1;
         private int ClientProcessId = -1;
         private readonly bool Debug = false;
+        private string PendingCommand;  // the client request that is waiting for a response.
         private TaskCompletionSource<ClientResponseEvent> completed;
 
         internal static void PrintUsage()
@@ -207,16 +209,30 @@ namespace Microsoft.Coyote.Samples.CloudMessaging
             var nowait = receiver.RunAsync(cancelSource.Token);
             receiver.ResponseReceived += (s, e) =>
             {
-                this.completed.SetResult(e);
+                // Ignore any other response, as a request that was sent more than once can also get
+                // more than one response.
+                if (e.Command == this.PendingCommand)
+                {
+                    this.completed.TrySetResult(e);
+                }
             };
 
             // Now send the requested number of ClientRequestEvents to the cluster, and wait for each response.
             for (int i = 0; i < this.NumRequests; i++)
             {
                 string command = $"request-{i}";
-                Console.WriteLine($"<Client> sending {command}.");
+                this.PendingCommand = command;
                 this.completed = new TaskCompletionSource<ClientResponseEvent>();
-                runtime.SendEvent(clusterManager, new ClientRequestEvent(command));
+
+                // The servers ignore client requests until they have elected a leader, so keep sending
+                // the request until there is a response.
+                do
+                {
+                    Console.WriteLine($"<Client> sending {command}.");
+                    runtime.SendEvent(clusterManager, new ClientRequestEvent(command));
+                }
+                while (await Task.WhenAny(this.completed.Task, Task.Delay(RetryTimeout)) != this.completed.Task);
+
                 var response = await this.completed.Task;
                 Console.WriteLine($"<Client> received response for {response.Command} from  {response.Server}.");
             }

@@ -161,7 +161,9 @@ runtime.SendEvent(clusterManager, new ClientRequestEvent(command));
 
 Receiving a response is done using the `ResponseReceived` event on the `AzureMessageReceiver`. The
 client then uses a `TaskCompletionSource` to synchronize these two events so that it waits for a
-`ClientResponseEvent` before sending the next `ClientRequestEvent`.
+`ClientResponseEvent` before sending the next `ClientRequestEvent`. If there is no response after a
+few seconds, the client sends the request again, because the servers ignore client requests until
+they have elected a leader.
 
 Each `ClientRequestEvent` goes to all server processes in the cluster via the Azure Service Bus. The
 servers then implement their Raft voting protocol to figure out which server will handle the
