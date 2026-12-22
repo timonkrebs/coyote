@@ -116,11 +116,12 @@ namespace Microsoft.Coyote.Tests.Common
         /// <inheritdoc/>
         public void WriteLine(LogSeverity severity, string value)
         {
+            string sanitizedValue = SanitizeForLog(value);
             lock (this.Lock)
             {
                 if (!this.IsDisposed)
                 {
-                    this.Log.AppendLine(value);
+                    this.Log.AppendLine(sanitizedValue);
                 }
             }
         }
@@ -140,6 +141,19 @@ namespace Microsoft.Coyote.Tests.Common
         /// <inheritdoc/>
         public void WriteLine(LogSeverity severity, string format, params object[] args) =>
             this.WriteLine(severity, string.Format(format, args));
+
+        /// <summary>
+        /// Sanitizes a log message to prevent log-forging via control characters.
+        /// </summary>
+        private static string SanitizeForLog(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return value;
+            }
+
+            return value.Replace("\r", "\\r").Replace("\n", "\\n");
+        }
 
         /// <summary>
         /// Write all buffered log to the test output logger.
