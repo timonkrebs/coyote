@@ -1,3 +1,7 @@
+## vNext
+- Upgraded the `System.CommandLine` dependency of the `coyote` command-line tool from the
+  `v2.0.0-beta4` preview to the stable `v3.0.1` release.
+
 ## v1.8.0
 - Fixed normally completed replays with unconsumed trace steps being reported as successful.
 - Fixed fair paths completing exactly at the unfair step bound being counted as exceeding it,
