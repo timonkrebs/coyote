@@ -11,31 +11,46 @@ inject logic that takes control of the concurrent execution during testing. Lear
 step in [rewriting binaries](../get-started/using-coyote.md#building-the-samples).
 
 The Coyote `TestingEngine` is included in the `Microsoft.Coyote.Test` package. The following shows
-a complete example using xUnit. The project simply includes xUnit and the Coyote packages:
+a complete example using xUnit. The project simply includes xUnit and the Coyote packages, and
+rewrites the test assembly after each build:
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Coyote" Version="1.4.1" />
-    <PackageReference Include="Microsoft.Coyote.Test" Version="1.4.1" />
-    <PackageReference Include="xunit" Version="2.4.2" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.4.5">
+    <PackageReference Include="Microsoft.Coyote" Version="1.8.0" />
+    <PackageReference Include="Microsoft.Coyote.Test" Version="1.8.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.4.0" />
+    <PackageReference Include="xunit" Version="2.6.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.4">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; 
                      buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
+  <Target Name="CoyoteRewrite" AfterTargets="AfterBuild">
+    <Exec Command="coyote rewrite $(OutputPath)$(AssemblyName).dll" />
+  </Target>
 </Project>
 ```
+
+Make sure that `coyote` runs on the .NET version that your project targets, as discussed in [choosing
+the right Coyote host](../concepts/binary-rewriting.md#choosing-the-right-coyote-host).
 
 And then your `[Fact]` method which runs as an xUnit unit test can create a `TestingEngine` to run a
 Coyote test method.  This test code can run in the Visual Studio Test Explorer or from a `dotnet
 test` command line:
 
 ```csharp
+using System.Threading.Tasks;
+using Microsoft.Coyote;
+using Microsoft.Coyote.Specifications;
+using Microsoft.Coyote.SystematicTesting;
+using Xunit;
+using Xunit.Abstractions;
+
 public class Test
 {
     ITestOutputHelper Output;
@@ -83,61 +98,49 @@ var config = Configuration.Create().WithPrioritizationStrategy(false, 10);
 
 For `--iterations` use `WithTestingIterations` and so on.
 
-If you want the rich Coyote log files, you can use the `TryEmitTraces` method on the `TestingEngine`
+If you want the rich Coyote log files, you can use the `TryEmitReports` method on the `TestingEngine`
 to produce those log files in the folder of your choice like this:
 
 ```csharp
-List<string> filenames = new List<string>(engine.TryEmitTraces("d:\\temp\\test", "mytest"));
-foreach (var item in filenames)
+if (engine.TryEmitReports("d:\\temp\\test", "mytest", out var filenames))
 {
-    Output.WriteLine("See log file: {0}", item);
+    foreach (var item in filenames)
+    {
+        Output.WriteLine("See log file: {0}", item);
+    }
 }
 ```
 
-Note: `TryEmitTraces` is an iterator method, which means you must iterate the result in order to
-produce the log files.  You will see the following output:
+Note: the folder must already exist. You will see the following output:
+
 ```plain
-Coyote found 1 bugs
-See log file: d:\temp\test\mytest_0.txt
-See log file: d:\temp\test\mytest_0.trace
+Coyote found 1 bug.
+See log file: d:\temp\test\mytest.txt
+See log file: d:\temp\test\mytest.trace
+See log file: d:\temp\test\mytest.trace.dgml
 ```
 
-And the log file contains the familiar output of `coyote test` as follows:
+And the `mytest.txt` log file contains the familiar output of `coyote test` as follows:
 
-```xml
-<TestLog> Running test.
-<ErrorLog> This test failed!
-<StackTrace>
-at Microsoft.Coyote.SystematicTesting.OperationScheduler.NotifyAssertionFailure(
-    String text, Boolean killTasks, Boolean cancelExecution)
-   at Microsoft.Coyote.SystematicTesting.ControlledRuntime.Assert(Boolean predicate, String s)
-   at ConsoleApp14.Test.CoyoteTestMethod()
-   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine]()
-   at ConsoleApp14.Test.CoyoteTestMethod()
-   at Microsoft.Coyote.SystematicTesting.ControlledRuntime.RunTestb__0d.MoveNext()
-   at System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[TStateMachine]()
-   at Microsoft.Coyote.SystematicTesting.ControlledRuntime.RunTestb__0()
-   at System.Threading.Tasks.Task.InnerInvoke()
-   at System.Threading.Tasks.Task.c.cctorb__274_0(Object obj)
-   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(
-       Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback)
-   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task currentTaskSlot)
-   at System.Threading.Tasks.Task.ExecuteEntryUnsafe(Thread threadPoolThread)
-   at System.Threading.Tasks.Task.ExecuteFromThreadPool(Thread threadPoolThread)
-   at System.Threading.ThreadPoolWorkQueue.Dispatch()
-   at System.Threading._ThreadPoolWaitCallback.PerformWaitCallback()
-
-<TestLog> Exploration finished [found a bug using the 'random' strategy].
-<StrategyLog> Testing statistics:
-<StrategyLog> Found 1 bug.
-<StrategyLog> Exploration statistics:
-<StrategyLog> Explored 1 schedule: 1 fair and 0 unfair.
-<StrategyLog> Found 100.00% buggy schedules.
-<StrategyLog> Number of scheduling decisions in fair terminating schedules: 
-              3 (min), 3 (avg), 3 (max).
+```plain
+[coyote::test] Runtime 'bac0fda0-64f5-40fd-b766-b59b0fb58b04' started the test on thread '7' using the 'random' strategy.
+<RandomLog> Thread '40' non-deterministically chose '1'.
+[coyote::error] This test failed!
+[coyote::test] Exploration finished in runtime 'bac0fda0-64f5-40fd-b766-b59b0fb58b04' [found a bug using the 'random' strategy].
+[coyote::report] Testing statistics:
+[coyote::report] Found 1 bug.
+[coyote::report] Exploration verdict: BugFound.
+[coyote::report] Exploration statistics:
+[coyote::report] Explored 1 execution path: 1 fair, 0 unfair, 1 unique.
+[coyote::report] Found 100.00% buggy execution paths.
+[coyote::report] Visited 1 unique state.
+[coyote::report] Controlled 2 operations: 2 (min), 2 (avg), 2 (max).
+[coyote::report] Degree of concurrency: 2 (min), 2 (avg), 2 (max).
+[coyote::report] Degree of operation grouping: 1 (min), 1 (avg), 1 (max).
+[coyote::report] Number of exploration steps in fair terminating execution paths: 4 (min), 4 (avg), 4 (max).
 ```
 
-The `TestEngine.Create` method has overloads for supporting Coyote test methods with
+The `TestingEngine.Create` method has overloads for supporting Coyote test methods with
 the following signatures:
 
 ```csharp
@@ -175,13 +178,13 @@ engine.Run();
 ## Testing actors
 
 Actors run asynchronously, so you will need to design your actors in a way such that you know when
-they have finished doing what they are supposed to do. One way to do that is to use the Coyote
+they have finished doing what they are supposed to do. One way to do that is to use a
 `TaskCompletionSource<bool>` as follows:
 
 ```csharp
 class TestConfigEvent : Event
 {
-    public TaskCompletionSource<bool> Completed = TaskCompletionSource.Create<bool>();
+    public TaskCompletionSource<bool> Completed = new TaskCompletionSource<bool>();
 }
 
 private async Task CoyoteTestActors(IActorRuntime runtime)
@@ -238,8 +241,9 @@ class MyActor : Actor
 }
 ```
 
-If you run this test setting `WithXmlLogEnabled(true)` on the `Configuration` you will get the
-following DGML diagram showing you what happened during this test:
+If you run this test setting `WithActivityCoverageReported(true)` on the `Configuration`, and then
+call the `TryEmitCoverageReports` method on the `TestingEngine`, you will get a DGML diagram similar
+to the following one, showing you what happened during this test:
 
 ![unittest](../assets/images/unittest.svg)
 
